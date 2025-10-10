@@ -10,7 +10,7 @@ import { appConfig, databaseConfig } from './config';
       isGlobal: true,
       load: [appConfig, databaseConfig],
     }),
-    // DatabaseModule,
+    DatabaseModule,
     ExampleModule,
   ],
 })

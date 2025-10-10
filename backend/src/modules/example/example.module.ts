@@ -6,7 +6,7 @@ import { Example, ExampleSchema } from '../../database/schemas/example.schema';
 
 @Module({
     imports: [
-        // MongooseModule.forFeature([{ name: Example.name, schema: ExampleSchema }]),
+        MongooseModule.forFeature([{ name: Example.name, schema: ExampleSchema }]),
     ],
     controllers: [ExampleController],
     providers: [ExampleService],
