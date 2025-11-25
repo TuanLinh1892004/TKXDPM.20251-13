@@ -1,22 +1,19 @@
 import { IsArray, IsDate, IsEnum, IsNumber, IsString, Min } from "class-validator";
+import { discTypes } from "../schemas/dvd.schema";
+import { coverTypes } from "../schemas/book.schema";
 
 export class CreateProductDto {
     @IsString()
-    name: string;
-
-    @IsString()
-    category: string;
+    title: string;
 
     @IsNumber()
     @Min(1)
     weight: number;
 
     @IsNumber()
-    @Min(1)
     originPrice: number;
 
     @IsNumber()
-    @Min(1)
     currentPrice: number;
 }
 
@@ -25,7 +22,7 @@ export class CreateBookDto extends CreateProductDto {
     @IsString({ each: true })
     authors: string[];
 
-    @IsEnum(['paperback', 'hardcover'])
+    @IsEnum(coverTypes)
     coverType: string;
 
     @IsString()
@@ -66,7 +63,7 @@ export class CreateCDDto extends CreateProductDto {
 }
 
 export class CreateDVDDto extends CreateProductDto {
-    @IsEnum(['Blu-ray', 'HD-DVD'])
+    @IsEnum(discTypes)
     discType: string;
 
     @IsString()

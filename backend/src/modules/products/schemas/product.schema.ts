@@ -2,12 +2,12 @@ import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
 
 @Schema({ discriminatorKey: 'type' })
-export class Product {
+export class Product extends mongoose.Document {
     @Prop({ required: true })
-    name: string;
+    title: string;
 
-    @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Category' })
-    category: string;
+    @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'Category' })
+    categoryId: string;
 
     @Prop({ required: true })
     weight: number; // g

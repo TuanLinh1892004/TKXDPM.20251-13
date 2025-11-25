@@ -1,6 +1,8 @@
-import { IsString } from "class-validator";
+import { IsEnum, IsString } from "class-validator";
+import { categories } from '../schemas/category.schema';
 
 export class CreateCategoryDto {
     @IsString()
-    name: string;
+    @IsEnum(categories)
+    category: string;
 }

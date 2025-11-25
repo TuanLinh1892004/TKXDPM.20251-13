@@ -1,7 +1,7 @@
 import { Model } from 'mongoose';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Category } from './schemas/category.schema';
+import { Category, categories } from './schemas/category.schema';
 import { CreateCategoryDto } from './dto/create-category.dto';
 
 @Injectable()
@@ -11,6 +11,9 @@ export class CategoriesService {
     ) {}
 
     async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
+        if (!createCategoryDto.category || !categories.includes(createCategoryDto.category)) {
+            throw new BadRequestException("invalid category");
+        }
         const createdCategory = new this.categoryModel(createCategoryDto);
         return createdCategory.save();
     }

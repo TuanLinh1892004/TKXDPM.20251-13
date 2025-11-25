@@ -6,6 +6,7 @@ import { Book } from './schemas/book.schema';
 import { Newspaper } from './schemas/newspaper.schema';
 import { CD } from './schemas/cd.schema';
 import { DVD } from './schemas/dvd.schema';
+import { Category } from '../categories/schemas/category.schema';
 
 @Injectable()
 export class ProductsService {
@@ -13,17 +14,18 @@ export class ProductsService {
     constructor(
         @InjectModel(Product.name) private productModel: Model<Product>,
         @InjectModel(Book.name) private bookModel: Model<Book>,
-        @InjectModel(Newspaper.name) private newspaper: Model<Newspaper>,
-        @InjectModel(CD.name) private cd: Model<CD>,
-        @InjectModel(DVD.name) private dvd: Model<DVD>,
+        @InjectModel(Newspaper.name) private newspaperModel: Model<Newspaper>,
+        @InjectModel(CD.name) private cdModel: Model<CD>,
+        @InjectModel(DVD.name) private dvdModel: Model<DVD>,
+        @InjectModel(Category.name) private categoryModel: Model<Category>
     ) {}
 
     private get modelMap() {
         return {
             book: this.bookModel,
-            newspaper: this.newspaper,
-            cd: this.cd,
-            dvd: this.dvd
+            newspaper: this.newspaperModel,
+            cd: this.cdModel,
+            dvd: this.dvdModel
         }
     }
 
@@ -40,7 +42,10 @@ export class ProductsService {
         const { originPrice, currentPrice } = dto;
         this.validatePrice(originPrice, currentPrice);
 
-        const item = new model(dto);
+        const category = await this.categoryModel.findOne({ category: type });
+        if (!category) throw new BadRequestException(`invalid product type: ${type}`);
+
+        const item = new model({ ...dto, categoryId: category._id });
 
         return item.save();
     }

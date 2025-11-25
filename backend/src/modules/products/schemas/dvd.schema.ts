@@ -1,9 +1,11 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from './product.schema';
 
+export const discTypes = ['Blu-ray', 'HD-DVD'];
+
 @Schema()
 export class DVD extends Product {
-    @Prop({ required: true, enum: ['Blu-ray', 'HD-DVD'] })
+    @Prop({ required: true, enum: discTypes })
     discType: string;
 
     @Prop({ required: true })

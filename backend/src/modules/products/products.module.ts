@@ -7,6 +7,7 @@ import { Book, BookSchema } from "./schemas/book.schema";
 import { Newspaper, NewspaperSchema } from "./schemas/newspaper.schema";
 import { CD, CDSchema } from "./schemas/cd.schema";
 import { DVD, DVDSchema } from "./schemas/dvd.schema";
+import { Category, CategorySchema } from "../categories/schemas/category.schema";
 
 @Module({
     imports: [
@@ -20,7 +21,8 @@ import { DVD, DVDSchema } from "./schemas/dvd.schema";
                     { name: CD.name, schema: CDSchema },
                     { name: DVD.name, schema: DVDSchema },
                 ]
-            }
+            },
+            { name: Category.name, schema: CategorySchema }
         ]),
     ],
     controllers: [ProductsController],

@@ -1,10 +1,17 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Document } from 'mongoose';
+
+export const categories = [
+    'book', 
+    'newspaper', 
+    'cd', 
+    'dvd'
+];
 
 @Schema()
-export class Category {
-    @Prop({ required: true, unique: true })
-    name: string; // 'book', 'newspaper', 'cd', 'dvd'
+export class Category extends Document {
+    @Prop({ required: true, unique: true, enum: categories })
+    category: string;
 }
 
 export type CategoryDocument = HydratedDocument<Category>;
