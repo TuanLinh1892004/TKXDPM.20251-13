@@ -18,7 +18,10 @@ export class Invoice extends mongoose.Document {
     orderId: string;
 
     @Prop({ require: true })
-    value: number; // VND
+    amount: number; // VND
+
+    @Prop({ required: true })
+    description: string;
 
     @Prop({ required: true, enum: providers })
     provider: string;
