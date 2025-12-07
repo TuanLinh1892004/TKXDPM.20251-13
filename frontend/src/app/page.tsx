@@ -1,103 +1,127 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+import {useEffect, useState} from "react"
+import {Header} from "@/components/header"
+import {Footer} from "@/components/footer"
+import {HeroBanner} from "@/components/hero-banner"
+import {CategoryFilter} from "@/components/category-filter"
+import {ProductCard} from "@/components/product-card"
+import {CartSidebar} from "@/components/cart-sidebar";
+import {VendorProductResponse, Pagination as PageMeta} from "@/types";
+import {searchVendorProducts} from "@/api/vendor-product";
+import {AppPagination} from "@/components/app-pagination";
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+
+export default function HomePage() {
+    const [selectedCategoryId, setSelectedCategoryId] = useState<string>("") // "" = All
+    const [searchKeyword, setSearchKeyword] = useState<string>("")
+
+    const [products, setProducts] = useState<VendorProductResponse[]>([])
+    const [pageData, setPageData] = useState<PageMeta<VendorProductResponse> | null>(null)
+
+    const [page, setPage] = useState(0)
+    const [limit] = useState(20)
+
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const handleSearch = (keyword: string) => {
+        setSearchKeyword(keyword)
+        setPage(0)
+    }
+
+    const handleCategoryChange = (id: string) => {
+        setSelectedCategoryId(id)
+        setPage(0)
+    }
+
+    useEffect(() => {
+        let active = true
+        ;(async () => {
+            try {
+                setLoading(true)
+                setError(null)
+
+                const res = await searchVendorProducts({
+                    page,
+                    limit,
+                    keyword: searchKeyword || undefined,
+                    categoryId: selectedCategoryId || undefined,
+                })
+
+                const data = res.data
+                const items = (data?.content ?? data) as VendorProductResponse[]
+
+                if (!active) return
+                setPageData(data)
+                setProducts(Array.isArray(items) ? items : [])
+            } catch (e: any) {
+                if (!active) return
+                setError(e?.message || "Failed to load products")
+            } finally {
+                if (active) setLoading(false)
+            }
+        })()
+
+        return () => {
+            active = false
+        }
+    }, [searchKeyword, selectedCategoryId, page, limit])
+
+
+        return (
+        <div className="flex flex-col min-h-screen">
+            <Header
+                onSearch={handleSearch}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+
+            <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+                <CategoryFilter onCategoryChange={handleCategoryChange}/>
+
+                <HeroBanner/>
+
+                {/* Products Grid */}
+                <div>
+                    <h2 className="text-2xl font-bold text-foreground mb-6">
+                        {selectedCategoryId === "All" ? "Featured Products" : selectedCategoryId}
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {products.map((p) => (
+                            <ProductCard
+                                id={p.vendorProductId}
+                                name={p.name}
+                                price={Number(p.price)}
+                                image={p.url}
+                                brand={p.brand}
+                                originalPrice= {Number(p.price)}
+                                rating= {Number(100)}
+                                reviews= {Number(100)}
+                                sold= {Number(100)}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {!products.length && !error && (
+                    <p className="text-muted-foreground mt-4">
+                        No products found.
+                    </p>
+                )}
+
+                {/* Pagination controls */}
+                {pageData && pageData.totalPages > 0 && (
+                    <AppPagination
+                        pageData={pageData}
+                        onPageChange={setPage}
+                    />
+                )}
+
+                <div className="fixed bottom-6 right-6 z-50">
+                    <CartSidebar />
+                </div>
+            </main>
+
+            <Footer/>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+    )
 }
