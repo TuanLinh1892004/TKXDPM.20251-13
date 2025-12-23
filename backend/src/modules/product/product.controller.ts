@@ -68,8 +68,8 @@ export class ProductController {
 
     @UseGuards(JwtAuthGuard)
     @Patch('/add-stock/:id')
-    addStock(@Req() req: any, @Param('id') id: any, @Body() body: any) {
-        return this.productService.addStock(req.user, id, body);
+    productManagerAddStock(@Req() req: any, @Param('id') id: any, @Body() body: any) {
+        return this.productService.productManagerAddStock(req.user, id, body);
     }
 
     @UseGuards(JwtAuthGuard)

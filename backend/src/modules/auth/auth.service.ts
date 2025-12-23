@@ -12,7 +12,7 @@ export class AuthService {
     ) { }
 
     async login(loginDto: LoginDto) {
-        const user = await this.userService.getByEmail(loginDto.email);
+        const user = await this.userService.getUserByEmail(loginDto.email);
         if (encode(loginDto.password) != user.encodedPassword) throw new BadRequestException("Unauthorized");
 
         return {

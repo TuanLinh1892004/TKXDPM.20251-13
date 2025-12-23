@@ -9,6 +9,7 @@ import { CreateOrderDto } from "./dto/create-order.dto";
 import { PaymentService } from "../payment/payment.service";
 import { JwtPayload } from "../auth/jwt.strategy";
 import { UserService } from "../user/user.service";
+import { ProductStatus } from "../product/schemas/product.schema";
 
 const MAX_LIMIT_ORDERS: number = 10000000;
 
@@ -82,7 +83,7 @@ export class OrderService {
             const product = await this.productService.getProductById(dto.items[i].productId);
             if (product.quantity < dto.items[i].quantity) throw new BadRequestException(`Product ${product._id} not enough units`);
             if (product.owner != dto.productManagerEmail) throw new BadRequestException(`Product ${product._id} invalid`);
-
+            if (product.status != ProductStatus.available) throw new BadRequestException(`Product ${product._id} not available`);
             productIds.push(dto.items[i].productId);
         }
         if (productIds.length != (new Set(productIds)).size) throw new BadRequestException("Products not unique");
@@ -144,6 +145,10 @@ export class OrderService {
         if (order.expires > new Date()) throw new BadRequestException("Order not expires yet");
         const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
         order.status = OrderStatus.rejected;
+        for (let i = 0; i < order.items.length; i++) {
+            const product = await this.productService.getProductById(order.items[i].productId);
+            await this.productService.addStock(product._id, { quantity: order.items[i].quantity });
+        }
         const updatedOrder = await order.save();
         return updatedOrder;
     }

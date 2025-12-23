@@ -6,6 +6,7 @@ import { JwtStrategy } from "./jwt.strategy";
 import { AuthController } from "./auth.controller";
 import { PassportModule } from "@nestjs/passport";
 import { UserModule } from "../user/user.module";
+import type { StringValue } from 'ms';
 
 @Module({
     imports: [
@@ -16,7 +17,7 @@ import { UserModule } from "../user/user.module";
             useFactory: (config: ConfigService) => ({
                 secret: config.getOrThrow<string>('JWT_SECRET'),
                 signOptions: {
-                    expiresIn: config.getOrThrow<number>('JWT_EXPIRES_IN'),
+                    expiresIn: config.getOrThrow<StringValue>('JWT_EXPIRES_IN'),
                 },
             }),
         }),

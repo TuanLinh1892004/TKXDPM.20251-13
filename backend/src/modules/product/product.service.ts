@@ -10,7 +10,7 @@ import { UserService } from '../user/user.service';
 import { role } from '../user/schemas/user.schema';
 import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH } from './schemas/manager.schema';
 import { JwtPayload } from '../auth/jwt.strategy';
-import { AddStockDto, RemoveStockDto } from './dto/change-stock.dto';
+import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
 import { SetStatusDto } from './dto/set-status.dto';
 
 const MAX_LIMIT_PRODUCTS: number = 10000000;
@@ -194,7 +194,7 @@ export class ProductService {
         return updatedProduct;
     }
 
-    async addStock(reqUser: JwtPayload, id: ObjectId, dto: AddStockDto): Promise<any> {
+    async productManagerAddStock(reqUser: JwtPayload, id: ObjectId, dto: ManagerStockDto): Promise<any> {
         const manager = await this.getAndValidateManager(reqUser.email);
         const product = await this.getProductById(id);
 
@@ -215,7 +215,18 @@ export class ProductService {
         return updatedProduct;
     }
 
-    async removeStock(id: ObjectId, dto: RemoveStockDto): Promise<any> {
+    async addStock(id: ObjectId, dto: StockDto): Promise<any> {
+        const product = await this.getProductById(id);
+
+        if (dto.quantity < 1) throw new Error("Quantity not valid");
+        product.quantity += dto.quantity;
+
+        const updatedProduct = await product.save();
+
+        return updatedProduct;
+    }
+
+    async removeStock(id: ObjectId, dto: StockDto): Promise<any> {
         const product = await this.getProductById(id);
 
         if (dto.quantity < 1 || product.quantity < dto.quantity) throw new Error("Quantity not valid");

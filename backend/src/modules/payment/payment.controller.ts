@@ -1,4 +1,4 @@
-import { Controller } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { PaymentService } from "./payment.service";
 
 @Controller('/payment')
@@ -6,4 +6,14 @@ export class PaymentController {
     constructor(
         private readonly paymentService: PaymentService
     ) {}
+
+    @Get('/payment/:id')
+    getPaymentById(@Param('id') id: any) {
+        return this.paymentService.getPaymentById(id);
+    }
+
+    @Get('/payments')
+    getPayments(@Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.paymentService.getPayments(skip, limit);
+    }
 }
