@@ -1,11 +1,17 @@
-import { Module } from '@nestjs/common';
-import { PaymentController } from './payment.controller';
-import { PaymentService } from './payment.service';
-import { HttpModule } from '@nestjs/axios';
+import { Module } from "@nestjs/common";
+import { PaymentController } from "./payment.controller";
+import { PaymentService } from "./payment.service";
+import { MongooseModule } from "@nestjs/mongoose";
+import { Payment, PaymentSchema } from './schemas/payment.schema';
 
 @Module({
-  imports: [HttpModule],
-  controllers: [PaymentController],
-  providers: [PaymentService]
+    imports: [
+        MongooseModule.forFeature([
+            { name: Payment.name, schema: PaymentSchema },
+        ]),
+    ],
+    controllers: [PaymentController],
+    providers: [PaymentService],
+    exports: [PaymentService]
 })
-export class PayOrderModule { }
+export class PaymentModule { }
