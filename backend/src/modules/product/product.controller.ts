@@ -1,0 +1,90 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, UseGuards, Req, Query } from '@nestjs/common';
+import { ProductService } from './product.service';
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+
+@Controller('product')
+export class ProductController {
+    constructor(
+        private readonly productService: ProductService
+    ) { }
+
+    @Get('/categories')
+    getCategories() {
+        return this.productService.getCategories();
+    }
+
+    @Get('/product-statuses')
+    getProductStatuses() {
+        return this.productService.getProductStatuses();
+    }
+
+    @Get('/products-deleteable')
+    getMaxProductsDeleteable() {
+        return this.productService.getMaxProductsDeleteable();
+    }
+
+    @Get('/manager/:email')
+    getManagerByEmail(@Param('email') email: string) {
+        return this.productService.getManagerByEmail(email);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('/create-product/:type')
+    createProduct(@Req() req: any, @Param('type') type: number, @Body() body: any) {
+        return this.productService.createProduct(req.user, type, body);
+    }
+
+    @Get('/category/:type')
+    getProductsByCategory(@Param('type') type: number, @Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProductsByCategory(type, skip, limit);
+    }
+
+    @Get('/owner/:email')
+    getProductsByOwner(@Param('email') email: string, @Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProductsByOwner(email, skip, limit);
+    }
+
+    @Get('/products')
+    getProducts(@Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProducts(skip, limit);
+    }
+
+    @Get('/product/:id')
+    getProductById(@Param('id') id: any) {
+        return this.productService.getProductById(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch('/update-product/:id')
+    updateProduct(@Req() req: any, @Param('id') id: any, @Body() body: any) {
+        return this.productService.updateProduct(req.user, id, body);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch('/set-status/:id')
+    setStatus(@Req() req: any, @Param('id') id: any, @Body() body: any) {
+        return this.productService.setStatus(req.user, id, body);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch('/add-stock/:id')
+    addStock(@Req() req: any, @Param('id') id: any, @Body() body: any) {
+        return this.productService.addStock(req.user, id, body);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Delete('/delete-product')
+    deleteProducts(@Req() req: any, @Body() body: any) {
+        return this.productService.deleteProducts(req.user, body);
+    }
+
+    @Get('/title/:title')
+    getProductsByTitle(@Param('title') title: string, @Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProductsByTitle(title, skip, limit);
+    }
+
+    @Get('/price')
+    getProductsFilterByPrice(@Query('min') min?: any, @Query('max') max?: any, @Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProductsFilterByPrice(min, max, skip, limit);
+    }
+}

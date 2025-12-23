@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { DatabaseModule } from './database/database.module';
-import { UsersModule } from '@/modules/users/users.module';
-import { ProductModule } from '@/modules/products/product.module';
-import { OrdersModule } from '@/modules/orders/orders.module';
-import { PaymentsModule } from '@/modules/payments/payment.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { UserModule } from './modules/user/user.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { MailModule } from './modules/mail/mail.module';
+import { ProductModule } from './modules/product/product.module';
 
 @Module({
   imports: [
@@ -12,11 +12,17 @@ import { PaymentsModule } from '@/modules/payments/payment.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    DatabaseModule,
-    UsersModule,
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (config: ConfigService) => ({
+        uri: config.get<string>('MONGODB_URI'),
+      }),
+      inject: [ConfigService],
+    }),
+    UserModule,
+    AuthModule,
+    MailModule,
     ProductModule,
-    OrdersModule,
-    PaymentsModule,
   ],
 })
-export class AppModule {}
+export class AppModule { }
