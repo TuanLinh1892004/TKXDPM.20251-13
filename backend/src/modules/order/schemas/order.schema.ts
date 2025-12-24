@@ -35,7 +35,7 @@ export enum OrderStatus {
 
 export const ORDER_EXPIRES_TIME: number = 10*60;
 
-@Schema()
+@Schema({ timestamps: true })
 export class Order extends mongoose.Document {
     @Prop({ required: true })
     productManagerEmail: string;
@@ -67,7 +67,7 @@ export class Order extends mongoose.Document {
     @Prop({ type: Object })
     fee: OrderFee;
 
-    @Prop({ ref: Payment.name })
+    @Prop()
     paymentId?: string;
 }
 

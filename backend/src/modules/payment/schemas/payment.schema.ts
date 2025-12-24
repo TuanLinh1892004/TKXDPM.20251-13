@@ -4,14 +4,14 @@ import mongoose from 'mongoose';
 import type { ObjectId } from 'mongoose';
 
 export enum PaymentMethod {
-    qr = "qr",
-    card = "card"
+    vietqr = "vietqr",
+    paypal = "paypal"
 }
 
-@Schema()
+@Schema({ timestamps: true })
 export class Payment extends mongoose.Document {
-    @Prop({ required: true, ref: Order.name })
-    orderId: ObjectId;
+    @Prop({ required: true })
+    orderId: string;
 
     @Prop({ required: true, enum: Object.values(PaymentMethod), default: "qr" })
     method: PaymentMethod;

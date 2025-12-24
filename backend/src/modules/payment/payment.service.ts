@@ -1,21 +1,38 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Payment } from "./schemas/payment.schema";
+import { Payment, PaymentMethod } from "./schemas/payment.schema";
 import { Model, ObjectId } from "mongoose";
 import { CreatePaymentDto } from "./dto/create-payment.dto";
+import { HttpService } from "@nestjs/axios";
+import { firstValueFrom } from "rxjs";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 
 @Injectable()
 export class PaymentService {
     constructor(
+        private readonly http: HttpService,
         @InjectModel(Payment.name) private paymentModel: Model<Payment>,
-    ) {}
+    ) { }
+
+    async test() {
+        try {
+            const { data } = await firstValueFrom(
+                this.http.get(
+                    "http://localhost:3000/api/v1/user/users"
+                )
+            );
+            return data;
+        } catch (error) {
+            console.log(error);
+            return null;
+        }
+    }
 
     async createPayment(dto: CreatePaymentDto): Promise<Payment> {
         const newPayment = await (new this.paymentModel({
             orderId: dto.orderId,
-            method: "qr",
+            method: PaymentMethod.vietqr,
             value: dto.value,
             url: "",
             isPaid: false

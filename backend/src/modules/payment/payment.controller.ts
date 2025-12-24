@@ -7,6 +7,11 @@ export class PaymentController {
         private readonly paymentService: PaymentService
     ) {}
 
+    @Get()
+    test() {
+        return this.paymentService.test();
+    }
+
     @Get('/payment/:id')
     getPaymentById(@Param('id') id: any) {
         return this.paymentService.getPaymentById(id);
