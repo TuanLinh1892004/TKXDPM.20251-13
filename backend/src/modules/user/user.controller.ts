@@ -1,6 +1,6 @@
 import { Body, Controller, Param, Post, Get, UseGuards, Req, Patch, Delete, Query } from "@nestjs/common";
 import { UserService } from "./user.service";
-import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 
 @Controller('user')
 export class UserController {
@@ -40,7 +40,7 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/update-user')
+    @Post('/update-user')
     updateUser(@Req() req: any, @Body() body: any) {
         return this.userService.updateUser(req.user, body);
     }
@@ -52,19 +52,19 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/change-password')
+    @Post('/change-password')
     changePassword(@Req() req: any, @Body() body: any) {
         return this.userService.changePassword(req.user, body);
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/set-block')
+    @Post('/set-block')
     setBlock(@Req() req: any, @Body() body: any) {
         return this.userService.setBlock(req.user, body);
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/set-role')
+    @Post('/set-role')
     setRole(@Req() req: any, @Body() body: any) {
         return this.userService.setRole(req.user, body);
     }

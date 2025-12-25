@@ -5,6 +5,8 @@ import { UserModule } from './modules/user/user.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailModule } from './modules/mail/mail.module';
 import { ProductModule } from './modules/product/product.module';
+import { OrderModule } from './modules/order/order.module';
+import { PaymentModule } from './modules/payment/payment.module';
 
 @Module({
   imports: [
@@ -14,15 +16,17 @@ import { ProductModule } from './modules/product/product.module';
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
+      inject: [ConfigService],
       useFactory: async (config: ConfigService) => ({
         uri: config.get<string>('MONGODB_URI'),
       }),
-      inject: [ConfigService],
     }),
     UserModule,
+    OrderModule,
     AuthModule,
     MailModule,
     ProductModule,
+    PaymentModule,
   ],
 })
 export class AppModule { }

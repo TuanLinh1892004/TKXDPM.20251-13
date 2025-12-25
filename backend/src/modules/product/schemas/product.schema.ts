@@ -22,10 +22,7 @@ export interface CoreDetails {
     currentPrice: number; // VND
 }
 
-export enum ProductStatus {
-    deactivated = "deactivated",
-    available = "available",
-}
+export type ProductStatus = "deactivated" | "available";
 
 @Schema({ discriminatorKey: 'type', timestamps: true })
 export class Product extends mongoose.Document {
@@ -47,7 +44,7 @@ export class Product extends mongoose.Document {
     @Prop({ required: true, default: 0 })
     quantity: number;
 
-    @Prop({ required: true, type: String, default: ProductStatus.available, enum: Object.values(ProductStatus) })
+    @Prop({ required: true, type: String, default: "available" })
     status: ProductStatus;
 
     @Prop({ required: true, ref: User.name })

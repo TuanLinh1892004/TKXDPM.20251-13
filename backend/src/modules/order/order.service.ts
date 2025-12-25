@@ -1,15 +1,17 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Order, ORDER_EXPIRES_TIME, OrderFee, OrderStatus, provinces, VAT } from "./schemas/order.schema";
+import { Order, ORDER_EXPIRES_TIME, OrderFee, provinces, VAT } from "./schemas/order.schema";
 import { Model, ObjectId } from "mongoose";
 import { ProductService } from "../product/product.service";
 import { CalculateFeeDto } from "./dto/calculate-fee.dto";
 import { CheckQuantityDto } from "./dto/check-quantity.dto";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { PaymentService } from "../payment/payment.service";
-import { JwtPayload } from "../auth/jwt.strategy";
+import { JwtPayload } from "../auth/strategies/jwt.strategy";
 import { UserService } from "../user/user.service";
-import { ProductStatus } from "../product/schemas/product.schema";
+import { MailService } from "../mail/mail.service";
+import { generateToken } from "@/helpers/generate-token";
+import { ConfigService } from "@nestjs/config";
 
 const MAX_LIMIT_ORDERS: number = 10000000;
 
@@ -19,6 +21,8 @@ export class OrderService {
         private readonly productService: ProductService,
         private readonly paymentService: PaymentService,
         private readonly userService: UserService,
+        private readonly mailService: MailService,
+        private readonly config: ConfigService,
         @InjectModel(Order.name) private orderModel: Model<Order>
     ) { }
 
@@ -30,14 +34,11 @@ export class OrderService {
         return VAT;
     }
 
-    getOrderStatuses(): string[] {
-        return Object.values(OrderStatus);
-    }
-
     getOrderExpiresTime(): number {
         return ORDER_EXPIRES_TIME;
     }
 
+    // calculate fee include/exclude VAT and shipping fee
     async calculateFee(dto: CalculateFeeDto): Promise<OrderFee> {
         let shippingFee = 0;
         let totalValue = 0;
@@ -67,27 +68,30 @@ export class OrderService {
         };
     }
 
+    // check if stock available
     async checkQuantity(dto: CheckQuantityDto): Promise<boolean> {
         for (let i = 0; i < dto.items.length; i++) {
             const product = await this.productService.getProductById(dto.items[i].productId);
-            if (dto.items[i].quantity > product.quantity) return false;
+            if (dto.items[i].quantity > product.quantity || product.status != 'available') return false;
         }
         return true;
     }
 
+    // create order and payment
     async createOrder(dto: CreateOrderDto): Promise<Order> {
-
+        // check items
         const productIds: any[] = []
         for (let i = 0; i < dto.items.length; i++) {
             if (dto.items[i].quantity < 1) throw new BadRequestException("Invalid amount");
             const product = await this.productService.getProductById(dto.items[i].productId);
             if (product.quantity < dto.items[i].quantity) throw new BadRequestException(`Product ${product._id} not enough units`);
             if (product.owner != dto.productManagerEmail) throw new BadRequestException(`Product ${product._id} invalid`);
-            if (product.status != ProductStatus.available) throw new BadRequestException(`Product ${product._id} not available`);
+            if (product.status != "available") throw new BadRequestException(`Product ${product._id} not available`);
             productIds.push(dto.items[i].productId);
         }
         if (productIds.length != (new Set(productIds)).size) throw new BadRequestException("Products not unique");
 
+        // create order
         const order = await (new this.orderModel({
             productManagerEmail: dto.productManagerEmail,
             customerEmail: dto.customerEmail,
@@ -96,21 +100,59 @@ export class OrderService {
             address: dto.address,
             province: dto.province,
             items: dto.items,
-            status: OrderStatus.created,
+            status: 'created',
             expires: new Date(Date.now() + ORDER_EXPIRES_TIME * 1000),
-            fee: this.calculateFee({ items: dto.items, province: dto.province })
+            fee: await this.calculateFee({ items: dto.items, province: dto.province })
         })).save();
 
-        for (let i = 0; i < dto.items.length; i++) {
-            await this.productService.removeStock(dto.items[i].productId, { quantity: dto.items[i].quantity });
-        }
-
-        const payment = await this.paymentService.createPayment({ orderId: order._id.toString(), value: order.fee.total });
+        // create payment
+        const payment = await this.paymentService.createPayment({ orderId: order._id.toString(), method: dto.method, value: order.fee.total, description: `Pay to Group13 AIMS` });
 
         order.paymentId = payment._id.toString();
 
         const newOrder = await order.save();
         return newOrder;
+    }
+
+    // check payment success and reduce product quantity, if 'out of stock', just send mail to user
+    async payOrder(id: string): Promise<Order> {
+        const order = await this.orderModel.findById(id).exec();
+        if (!order) throw new BadRequestException("Order not found");
+        if (order.status != 'created') throw new BadRequestException("Order status invalid");
+        if (!order.paymentId) throw new BadRequestException("Order paymentId not initialized");
+        const payment = await this.paymentService.checkPayment(order.paymentId);
+        if (payment.status != 'succeeded') throw new BadRequestException('Payment not succeeded');
+        // check quantity
+        for (let i = 0; i < order.items.length; i++) {
+            const product = await this.productService.getProductById(order.items[i].productId);
+            if (product.quantity < order.items[i].quantity) {
+                order.status = "out of stock";
+                const updatedOrder = await order.save();
+                await this.mailService.notifyUser({
+                    email: order.customerEmail,
+                    subject: "Order out of stock",
+                    content: `Order ${order._id} out of stock, please contact ${order.productManagerEmail} to refund`
+                })
+                return updatedOrder;
+            };
+        }
+        // reduce quantity
+        for (let i = 0; i < order.items.length; i++) {
+            const product = await this.productService.getProductById(order.items[i].productId);
+            await this.productService.removeStock(product._id, { quantity: order.items[i].quantity });
+        }
+        order.status = "paid";
+        const cancelToken = generateToken(); // token for cancel
+        const updatedOrder = await order.save();
+        await this.mailService.notifyUser({
+            email: order.customerEmail,
+            subject: "Order paid successfully",
+            content: `
+                \nOrder ${order._id} paid successfully
+                \nClick here to cancel order: ${this.config.get<string>("APP_URL")}/order/cancel?token=${cancelToken}
+            `
+        })
+        return updatedOrder;
     }
 
     async getOrders(skip: any = 0, limit: any = MAX_LIMIT_ORDERS): Promise<Order[]> {
@@ -137,27 +179,57 @@ export class OrderService {
         return this.orderModel.find({ customerEmail: email }).skip(skip).limit(limit).exec();
     }
 
+    // reject order if order expired
     async rejectOrder(reqUser: JwtPayload, id: ObjectId): Promise<Order> {
         const order = await this.orderModel.findById(id);
         if (!order) throw new BadRequestException("Order not found");
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
-        if (order.status == OrderStatus.created) throw new BadRequestException("Order status invalid");
+        if (order.status != "created") throw new BadRequestException("Order status invalid");
         if (order.expires > new Date()) throw new BadRequestException("Order not expires yet");
         const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
-        order.status = OrderStatus.rejected;
-        for (let i = 0; i < order.items.length; i++) {
-            const product = await this.productService.getProductById(order.items[i].productId);
-            await this.productService.addStock(product._id, { quantity: order.items[i].quantity });
-        }
+        order.status = "rejected";
         const updatedOrder = await order.save();
         return updatedOrder;
     }
 
+    // deliver if order paid
+    async deliverOrder(reqUser: JwtPayload, id: ObjectId): Promise<Order> {
+        const order = await this.orderModel.findById(id);
+        if (!order) throw new BadRequestException("Order not found");
+        if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
+        if (order.status != "paid") throw new BadRequestException("Order status invalid");
+        const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
+        order.status = "delivered";
+        const updatedOrder = await order.save();
+        return updatedOrder;
+    }
+
+    // cancel if order paid
+    async cancelOrder(token: string): Promise<Order> {
+        const order = await this.orderModel.findOne({ cancelToken: token });
+        if (!order) throw new BadRequestException("Order not found");
+        if (order.status != "paid") throw new BadRequestException("Order status invalid");
+
+        for (let i = 0; i < order.items.length; i++) {
+            await this.productService.addStock(order.items[i].productId, { quantity: order.items[i].quantity});
+        }
+
+        order.cancelToken = undefined;
+        order.status = "cancelled";
+        const updatedOrder = await order.save();
+        return updatedOrder;
+    }
+
+    // delete if order get it's final state
     async deleteOrder(reqUser: JwtPayload, id: ObjectId): Promise<any> {
         const order = await this.orderModel.findById(id);
         if (!order) throw new BadRequestException("Order not found");
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
-        if (order.status == OrderStatus.rejected) throw new BadRequestException("Order status invalid");
+        if (
+            order.status != "rejected" &&
+            order.status != "delivered" &&
+            order.status != 'cancelled'
+        ) throw new BadRequestException("Order status invalid");
         const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
         await this.orderModel.findByIdAndDelete(id);
         return `Order ${id} deleted successfully`;

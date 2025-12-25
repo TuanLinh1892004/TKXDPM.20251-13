@@ -1,15 +1,14 @@
 import { Model, ObjectId } from 'mongoose';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Product, Category, ProductStatus } from './schemas/product.schema';
+import { Product, Category } from './schemas/product.schema';
 import { Book } from './schemas/product/book.schema';
 import { Newspaper } from './schemas/product/newspaper.schema';
 import { CD } from './schemas/product/cd.schema';
 import { DVD } from './schemas/product/dvd.schema';
 import { UserService } from '../user/user.service';
-import { role } from '../user/schemas/user.schema';
 import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH } from './schemas/manager.schema';
-import { JwtPayload } from '../auth/jwt.strategy';
+import { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
 import { SetStatusDto } from './dto/set-status.dto';
 
@@ -46,6 +45,7 @@ export class ProductService {
         if (origin && current && (current < origin * 0.3 || current > origin * 1.5)) throw new BadRequestException(`CurrentPrice not valid`);
     }
 
+    // get manager
     private async getAndValidateManager(email: string): Promise<Manager> {
         const productManager = await this.userService.getProductManagerByEmail(email);
 
@@ -72,10 +72,6 @@ export class ProductService {
         return Object.keys(Category).filter(key => isNaN(Number(key)));
     }
 
-    getProductStatuses(): string[] {
-        return Object.values(ProductStatus);
-    }
-
     getMaxProductsDeleteable(): Object {
         return {
             batch: MAX_PRODUCTS_DELETEABLE_PER_BATCH,
@@ -89,6 +85,7 @@ export class ProductService {
         return manager;
     }
 
+    // create produdtc base on category
     async createProduct(reqUser: JwtPayload, type: number, dto: any): Promise<any> {
         const model = this.model[type];
         if (!model) throw new BadRequestException(`Invalid product type`);
@@ -194,6 +191,7 @@ export class ProductService {
         return updatedProduct;
     }
 
+    // add stock, can add negative number
     async productManagerAddStock(reqUser: JwtPayload, id: ObjectId, dto: ManagerStockDto): Promise<any> {
         const manager = await this.getAndValidateManager(reqUser.email);
         const product = await this.getProductById(id);
@@ -215,6 +213,7 @@ export class ProductService {
         return updatedProduct;
     }
 
+    // add stock, only positive quantity
     async addStock(id: ObjectId, dto: StockDto): Promise<any> {
         const product = await this.getProductById(id);
 
@@ -226,6 +225,7 @@ export class ProductService {
         return updatedProduct;
     }
 
+    // remove stock, only positive quantity
     async removeStock(id: ObjectId, dto: StockDto): Promise<any> {
         const product = await this.getProductById(id);
 
@@ -237,6 +237,7 @@ export class ProductService {
         return updatedProduct;
     }
 
+    // delete if product has 0 quantity
     async deleteProducts(reqUser: JwtPayload, dto: any): Promise<any> {
         if (dto.ids.length > MAX_PRODUCTS_DELETEABLE_PER_BATCH) throw new BadRequestException(`Cannot delete more than ${MAX_PRODUCTS_DELETEABLE_PER_BATCH} products per batch`);
 

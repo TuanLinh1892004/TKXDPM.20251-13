@@ -1,4 +1,3 @@
-import { Payment } from '../../payment/schemas/payment.schema';
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
 import type { ObjectId } from 'mongoose';
@@ -27,15 +26,11 @@ export interface OrderFee {
 
 export const VAT = 0.1;
 
-export enum OrderStatus {
-    created = 'created',
-    paid = 'paid',
-    rejected = 'rejected'
-}
+export type OrderStatus = 'created' | 'paid' | 'rejected' | 'out of stock' | 'delivered' | 'cancelled';
 
 export const ORDER_EXPIRES_TIME: number = 10*60;
 
-@Schema()
+@Schema({ timestamps: true })
 export class Order extends mongoose.Document {
     @Prop({ required: true })
     productManagerEmail: string;
@@ -58,7 +53,7 @@ export class Order extends mongoose.Document {
     @Prop({ required: true, type: Array })
     items: OrderItem[];
 
-    @Prop({ required: true, enum: Object.values(OrderStatus) })
+    @Prop({ required: true })
     status: OrderStatus;
 
     @Prop({ required: true })
@@ -67,8 +62,11 @@ export class Order extends mongoose.Document {
     @Prop({ type: Object })
     fee: OrderFee;
 
-    @Prop({ ref: Payment.name })
+    @Prop()
     paymentId?: string;
+
+    @Prop()
+    cancelToken?: string;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);
