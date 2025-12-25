@@ -5,7 +5,6 @@ import { UserModule } from './modules/user/user.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailModule } from './modules/mail/mail.module';
 import { ProductModule } from './modules/product/product.module';
-import { HttpModule } from '@nestjs/axios';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
 
@@ -21,14 +20,6 @@ import { PaymentModule } from './modules/payment/payment.module';
       useFactory: async (config: ConfigService) => ({
         uri: config.get<string>('MONGODB_URI'),
       }),
-    }),
-    HttpModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (config: ConfigService) => ({
-        timeout: Number(config.get<string>("HTTP_TIMEOUT")),
-        maxRedirects: Number(config.get<string>("HTTP_MAX_REDIRECTS"))
-      })
     }),
     UserModule,
     OrderModule,

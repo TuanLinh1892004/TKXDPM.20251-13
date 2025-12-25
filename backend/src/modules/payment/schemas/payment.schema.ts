@@ -1,29 +1,26 @@
-import { Order } from '../../order/schemas/order.schema';
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
-import type { ObjectId } from 'mongoose';
 
-export enum PaymentMethod {
-    vietqr = "vietqr",
-    paypal = "paypal"
-}
+export type PaymentMethod = "qr" | "card"
+
+export type PaymentStatus = 'pending' | 'succeeded' | 'canceled' | 'failed';
 
 @Schema({ timestamps: true })
 export class Payment extends mongoose.Document {
     @Prop({ required: true })
     orderId: string;
 
-    @Prop({ required: true, enum: Object.values(PaymentMethod), default: "qr" })
+    @Prop({ required: true, default: "qr" })
     method: PaymentMethod;
 
     @Prop({ required: true })
     value: number;
 
-    @Prop({ required: true })
-    url: string;
+    @Prop({ required: true, default: 'pending' })
+    status: PaymentStatus;
 
-    @Prop({ required: true, default: false })
-    isPaid: boolean;
+    @Prop({ type: Object })
+    data?: Object;
 }
 
 export const PaymentSchema = SchemaFactory.createForClass(Payment);

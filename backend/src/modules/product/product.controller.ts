@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, UseGuards, Req, Query } from '@nestjs/common';
 import { ProductService } from './product.service';
-import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 
 @Controller('product')
 export class ProductController {
@@ -11,11 +11,6 @@ export class ProductController {
     @Get('/categories')
     getCategories() {
         return this.productService.getCategories();
-    }
-
-    @Get('/product-statuses')
-    getProductStatuses() {
-        return this.productService.getProductStatuses();
     }
 
     @Get('/products-deleteable')
@@ -55,19 +50,19 @@ export class ProductController {
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/update-product/:id')
+    @Post('/update-product/:id')
     updateProduct(@Req() req: any, @Param('id') id: any, @Body() body: any) {
         return this.productService.updateProduct(req.user, id, body);
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/set-status/:id')
+    @Post('/set-status/:id')
     setStatus(@Req() req: any, @Param('id') id: any, @Body() body: any) {
         return this.productService.setStatus(req.user, id, body);
     }
 
     @UseGuards(JwtAuthGuard)
-    @Patch('/add-stock/:id')
+    @Post('/add-stock/:id')
     productManagerAddStock(@Req() req: any, @Param('id') id: any, @Body() body: any) {
         return this.productService.productManagerAddStock(req.user, id, body);
     }

@@ -6,6 +6,7 @@ import { NotifyDto } from './dto/notify.dto';
 export class MailService {
     constructor(private readonly mailerService: MailerService) { }
 
+    // send mail to user
     async notifyUser(notifyDto: NotifyDto) {
         await this.mailerService.sendMail({
             to: notifyDto.email,

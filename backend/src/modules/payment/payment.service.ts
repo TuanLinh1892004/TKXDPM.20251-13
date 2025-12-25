@@ -1,50 +1,47 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Payment, PaymentMethod } from "./schemas/payment.schema";
+import { Payment } from "./schemas/payment.schema";
 import { Model, ObjectId } from "mongoose";
 import { CreatePaymentDto } from "./dto/create-payment.dto";
-import { HttpService } from "@nestjs/axios";
-import { firstValueFrom } from "rxjs";
+import { QR_GATEWAY } from "./gateways/interfaces/qr.interface";
+import type { QRInterface } from "./gateways/interfaces/qr.interface";
+import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
+import type { CardInterface } from "./gateways/interfaces/card.interface";
+import { encodeToNumber } from "@/helpers/encode";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 
 @Injectable()
 export class PaymentService {
     constructor(
-        private readonly http: HttpService,
         @InjectModel(Payment.name) private paymentModel: Model<Payment>,
+        @Inject(QR_GATEWAY) private readonly qr: QRInterface,
+        @Inject(CARD_GATEWAY) private readonly card: CardInterface,
     ) { }
 
-    async test() {
-        try {
-            const { data } = await firstValueFrom(
-                this.http.get(
-                    "http://localhost:3000/api/v1/user/users"
-                )
-            );
-            return data;
-        } catch (error) {
-            console.log(error);
-            return null;
-        }
-    }
-
+    // create payment base on method
     async createPayment(dto: CreatePaymentDto): Promise<Payment> {
-        const newPayment = await (new this.paymentModel({
+        const payment = await (new this.paymentModel({
             orderId: dto.orderId,
-            method: PaymentMethod.vietqr,
+            method: dto.method,
             value: dto.value,
-            url: "",
-            isPaid: false
+            status: "pending",
         })).save();
 
-        /// TODO: create qr/card page fo user to puschase`
-
-
-        return newPayment;
+        if (dto.method == "qr") {
+            payment.data = (await this.qr.createPayment({ id: encodeToNumber(payment._id.toString()), value: dto.value, description: dto.description }));
+            const newPayment = await payment.save();
+            return newPayment;
+        }
+        else if (dto.method == "card") {
+            payment.data = (await this.card.createPayment({}));
+            const newPayment = await payment.save();
+            return newPayment;
+        }
+        else throw new BadRequestException("Invalid Method");
     }
 
-    async getPaymentById(id: ObjectId): Promise<Payment> {
+    async getPaymentById(id: string): Promise<Payment> {
         const payment = await this.paymentModel.findById(id);
         if (!payment) throw new BadRequestException("Payment not found");
         return payment;
@@ -56,7 +53,20 @@ export class PaymentService {
         return this.paymentModel.find().skip(skip).limit(limit).exec();
     }
 
-    // async changeMethod(id: ObjectId, ) {
-
-    // }
+    // update payment status
+    async checkPayment(id: string): Promise<Payment> {
+        const payment = await this.paymentModel.findById(id).exec();
+        if (!payment) throw new BadRequestException("Payment not found");
+        if (payment.method == 'qr') {
+            payment.status = await this.qr.getStatus(encodeToNumber(payment._id.toString()));
+            const updatedPayment = await payment.save();
+            return updatedPayment;
+        }
+        else if (payment.method == 'card') {
+            payment.status = await this.card.getStatus(encodeToNumber(payment._id.toString()));
+            const updatedPayment = await payment.save();
+            return updatedPayment;
+        }
+        else throw new BadRequestException("Payment method unknown");
+    }
 }

@@ -1,16 +1,11 @@
-import { Controller, Get, Param, Query } from "@nestjs/common";
+import { Body, Controller, Get, Param, Query, Post, UseGuards } from "@nestjs/common";
 import { PaymentService } from "./payment.service";
 
-@Controller('/payment')
+@Controller('payment')
 export class PaymentController {
     constructor(
         private readonly paymentService: PaymentService
     ) {}
-
-    @Get()
-    test() {
-        return this.paymentService.test();
-    }
 
     @Get('/payment/:id')
     getPaymentById(@Param('id') id: any) {
@@ -20,5 +15,10 @@ export class PaymentController {
     @Get('/payments')
     getPayments(@Query('skip') skip?: any, @Query('limit') limit?: any) {
         return this.paymentService.getPayments(skip, limit);
+    }
+
+    @Post('/check/:id')
+    checkPayment(@Param('id') id: any) {
+        return this.paymentService.checkPayment(id);
     }
 }

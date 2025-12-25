@@ -6,12 +6,14 @@ import { Order, OrderSchema } from "./schemas/order.schema";
 import { ProductModule } from "../product/product.module";
 import { PaymentModule } from "../payment/payment.module";
 import { UserModule } from "../user/user.module";
+import { MailModule } from "../mail/mail.module";
 
 @Module({
     imports: [
         ProductModule,
         PaymentModule,
         UserModule,
+        MailModule,
         MongooseModule.forFeature([
             { name: Order.name, schema: OrderSchema },
         ])

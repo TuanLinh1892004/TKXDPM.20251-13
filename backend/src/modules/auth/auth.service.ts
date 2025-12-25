@@ -11,6 +11,7 @@ export class AuthService {
         private readonly jwtService: JwtService,
     ) { }
 
+    // login using email and password
     async login(loginDto: LoginDto) {
         const user = await this.userService.getUserByEmail(loginDto.email);
         if (encode(loginDto.password) != user.encodedPassword) throw new BadRequestException("Unauthorized");

@@ -5,6 +5,11 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { Payment, PaymentSchema } from './schemas/payment.schema';
 import { HttpModule } from "@nestjs/axios";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { VietQRGateway } from "./gateways/vietqr.gateway";
+import { QR_GATEWAY } from "./gateways/interfaces/qr.interface";
+import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
+import { PaypalGateway } from "./gateways/paypal.gateway";
+import { OrderModule } from "../order/order.module";
 
 @Module({
     imports: [
@@ -21,7 +26,17 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
         }),
     ],
     controllers: [PaymentController],
-    providers: [PaymentService],
+    providers: [
+        PaymentService,
+        {
+            provide: QR_GATEWAY,
+            useClass: VietQRGateway
+        },
+        {
+            provide: CARD_GATEWAY,
+            useClass: PaypalGateway
+        }
+    ],
     exports: [PaymentService]
 })
 export class PaymentModule { }
