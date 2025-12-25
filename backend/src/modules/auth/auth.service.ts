@@ -17,7 +17,7 @@ export class AuthService {
         if (encode(loginDto.password) != user.encodedPassword) throw new BadRequestException("Unauthorized");
 
         return {
-            access_token: this.jwtService.sign({ email: user.email }),
+            accessToken: this.jwtService.sign({ email: user.email }),
         };
     }
 }

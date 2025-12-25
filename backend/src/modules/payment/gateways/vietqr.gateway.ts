@@ -37,6 +37,7 @@ export class VietQRGateway implements QRInterface {
     }
 
     async createPayment(dto: QRCreatePaymentDto): Promise<QRResponse> {
+        console.log(dto);
 
         const url = `https://api-merchant.payos.vn/v2/payment-requests`;
         const dataForSignature = {

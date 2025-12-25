@@ -102,11 +102,11 @@ export class OrderService {
             items: dto.items,
             status: 'created',
             expires: new Date(Date.now() + ORDER_EXPIRES_TIME * 1000),
-            fee: this.calculateFee({ items: dto.items, province: dto.province })
+            fee: await this.calculateFee({ items: dto.items, province: dto.province })
         })).save();
 
         // create payment
-        const payment = await this.paymentService.createPayment({ orderId: order._id.toString(), method: dto.method, value: order.fee.total, description: `Hello` });
+        const payment = await this.paymentService.createPayment({ orderId: order._id.toString(), method: dto.method, value: order.fee.total, description: `Pay to Group13 AIMS` });
 
         order.paymentId = payment._id.toString();
 
