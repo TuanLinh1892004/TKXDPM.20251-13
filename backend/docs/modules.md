@@ -90,3 +90,10 @@ Tạo giao dịch và check giao dịch
 api: https://payos.vn/docs/api/#tag/payment-request/operation/
 
 ### PayPal
+api: https://developer.paypal.com/docs/api/orders/v2/
+
+---
+
+## Currency
+
+Đổi tiền tệ

@@ -10,6 +10,7 @@ import { QR_GATEWAY } from "./gateways/interfaces/qr.interface";
 import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
 import { PaypalGateway } from "./gateways/paypal.gateway";
 import { OrderModule } from "../order/order.module";
+import { CurrencyModule } from "../currency/currency.module";
 
 @Module({
     imports: [
@@ -24,6 +25,7 @@ import { OrderModule } from "../order/order.module";
                 maxRedirects: Number(config.get<string>("HTTP_MAX_REDIRECTS"))
             })
         }),
+        CurrencyModule,
     ],
     controllers: [PaymentController],
     providers: [

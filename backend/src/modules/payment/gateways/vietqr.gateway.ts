@@ -3,15 +3,17 @@ import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { generateSignature } from '../../../helpers/vietqr';
 import { firstValueFrom } from "rxjs";
-import { QRCreatePaymentDto } from "../dto/create-payment.dto";
+import { QRCreatePaymentDto, QRGetStatus } from "../dto/create-payment.dto";
 import { QRInterface, QRResponse } from "./interfaces/qr.interface";
 import { PaymentStatus } from "../schemas/payment.schema";
+import { CurrencyService } from "@/modules/currency/currency.service";
 
 @Injectable()
 export class VietQRGateway implements QRInterface {
     constructor(
         private readonly config: ConfigService,
         private readonly http: HttpService,
+        private readonly currencyService: CurrencyService,
     ) { }
 
     private get authorization() {
@@ -25,24 +27,18 @@ export class VietQRGateway implements QRInterface {
 
     private statusMap(str: string): PaymentStatus {
         switch (str) {
-            case 'PENDING':
-                return 'pending';
-            case 'CANCELLED':
-                return 'canceled';
-            case 'PAID':
-                return 'succeeded';
-            default:
-                return 'failed';
+            case 'PENDING': return 'pending';
+            case 'CANCELLED': return 'canceled';
+            case 'PAID': return 'succeeded';
+            default: return 'failed';
         }
     }
 
     async createPayment(dto: QRCreatePaymentDto): Promise<QRResponse> {
-        console.log(dto);
-
         const url = `https://api-merchant.payos.vn/v2/payment-requests`;
         const dataForSignature = {
             orderCode: Number(dto.id),
-            amount: dto.value,
+            amount: await this.currencyService.convert({ value: dto.value, from: "VND", to: "USD" }),
             description: dto.description,
             cancelUrl: 'https://example.com/cancel',
             returnUrl: 'https://example.com/return',
@@ -67,18 +63,17 @@ export class VietQRGateway implements QRInterface {
                 }>(url, payload, this.authorization),
             );
             return {
-                status: this.statusMap(data.data.status),
                 checkoutUrl: data.data.checkoutUrl,
                 qrCode: data.data.qrCode
             };
         } catch {
-            throw new BadRequestException("QR create payment failed")
+            throw new BadRequestException("VietQR create payment failed")
         }
     }
 
-    async getStatus(id: number): Promise<PaymentStatus> {
+    async getStatus(dto: QRGetStatus): Promise<PaymentStatus> {
+        const url = `https://api-merchant.payos.vn/v2/payment-requests/${dto.id}`;
         try {
-            const url = `https://api-merchant.payos.vn/v2/payment-requests/${id}`;
             const { data } = await firstValueFrom(
                 this.http.get<{
                     data: {
@@ -86,29 +81,9 @@ export class VietQRGateway implements QRInterface {
                     },
                 }>(url, this.authorization),
             );
-            return this.statusMap(data.data.status); 
-        } catch {
-            throw new BadRequestException("QR create payment failed")
-        }
-    }
-
-    async cancelPayment(id: number): Promise<PaymentStatus> {
-        try {
-            const url = `https://api-merchant.payos.vn/v2/payment-requests/${id}/cancel`;
-            const payload = {
-                cancellationReason: "Changed my mind"
-            }
-            const { data } = await firstValueFrom(
-                this.http.post<{
-                    data: {
-                        status: string,
-                    },
-                }>(url, payload, this.authorization)
-            );
-
             return this.statusMap(data.data.status);
         } catch {
-            return "failed";
+            throw new BadRequestException("VietQR payment id invalid")
         }
     }
 }

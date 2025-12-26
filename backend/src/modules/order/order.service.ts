@@ -120,8 +120,7 @@ export class OrderService {
         if (!order) throw new BadRequestException("Order not found");
         if (order.status != 'created') throw new BadRequestException("Order status invalid");
         if (!order.paymentId) throw new BadRequestException("Order paymentId not initialized");
-        const payment = await this.paymentService.checkPayment(order.paymentId);
-        if (payment.status != 'succeeded') throw new BadRequestException('Payment not succeeded');
+        if (await this.paymentService.checkPayment(order.paymentId) != 'succeeded') throw new BadRequestException('Payment not succeeded');
         // check quantity
         for (let i = 0; i < order.items.length; i++) {
             const product = await this.productService.getProductById(order.items[i].productId);
