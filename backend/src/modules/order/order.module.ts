@@ -1,12 +1,13 @@
+import { MailModule } from "@/modules/mail/mail.module";
+import { OrderController } from "@/modules/order/order.controller";
+import { OrderService } from "@/modules/order/order.service";
+import { Order, OrderSchema } from "@/modules/order/schemas/order.schema";
+import { PaymentModule } from "@/modules/payment/payment.module";
+import { ProductModule } from "@/modules/product/product.module";
+import { UserModule } from "@/modules/user/user.module";
 import { Module } from "@nestjs/common";
-import { OrderController } from "./order.controller";
-import { OrderService } from "./order.service";
 import { MongooseModule } from "@nestjs/mongoose";
-import { Order, OrderSchema } from "./schemas/order.schema";
-import { ProductModule } from "../product/product.module";
-import { PaymentModule } from "../payment/payment.module";
-import { UserModule } from "../user/user.module";
-import { MailModule } from "../mail/mail.module";
+
 
 @Module({
     imports: [
