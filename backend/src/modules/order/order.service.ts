@@ -2,16 +2,16 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Order, ORDER_EXPIRES_TIME, OrderFee, provinces, VAT } from "./schemas/order.schema";
 import { Model, ObjectId } from "mongoose";
-import { ProductService } from "../product/product.service";
-import { CalculateFeeDto } from "./dto/calculate-fee.dto";
-import { CheckQuantityDto } from "./dto/check-quantity.dto";
-import { CreateOrderDto } from "./dto/create-order.dto";
-import { PaymentService } from "../payment/payment.service";
-import { JwtPayload } from "../auth/strategies/jwt.strategy";
-import { UserService } from "../user/user.service";
-import { MailService } from "../mail/mail.service";
 import { generateToken } from "@/helpers/generate-token";
 import { ConfigService } from "@nestjs/config";
+import { ProductService } from "@/modules/product/product.service";
+import { PaymentService } from "@/modules/payment/payment.service";
+import { UserService } from "@/modules/user/user.service";
+import { MailService } from "@/modules/mail/mail.service";
+import { CalculateFeeDto } from "@/modules/order/dto/calculate-fee.dto";
+import { CheckQuantityDto } from "@/modules/order/dto/check-quantity.dto";
+import { CreateOrderDto } from "@/modules/order/dto/create-order.dto";
+import { JwtPayload } from "@/modules/auth/strategies/jwt.strategy";
 
 const MAX_LIMIT_ORDERS: number = 10000000;
 

@@ -2,7 +2,7 @@ import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
 
 export enum Role {
-    administrator = 0,
+    administrator = 0,  
     productManager = 1,
 }
 

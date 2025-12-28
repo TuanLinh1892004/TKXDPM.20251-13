@@ -1,17 +1,17 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { User, role, Role, RESET_PASSWORD_EXPIRES_TIME } from "./schemas/user.schema";
-import { Model } from "mongoose";
-import { CreateUserDto } from "./dto/create-user.dto";
-import { JwtPayload } from '../auth/strategies/jwt.strategy';
-import { UpdateUserDto } from "./dto/update-user.dto";
-import { ChangePasswordDto } from "./dto/change-password.dto";
-import { encode } from '../../helpers/encode';
-import { generateToken } from '../../helpers/generate-token';
-import { SetBlockDto } from "./dto/set-block.dto";
-import { SetRoleDto } from "./dto/set-role.dto";
-import { MailService } from "../mail/mail.service";
 import { ConfigService } from "@nestjs/config";
+import { MailService } from "@/modules/mail/mail.service";
+import { RESET_PASSWORD_EXPIRES_TIME, role, Role, User } from "@/modules/user/schemas/user.schema";
+import { Model } from "mongoose";
+import { JwtPayload } from "@/modules/auth/strategies/jwt.strategy";
+import { CreateUserDto } from "@/modules/user/dto/create-user.dto";
+import { encode } from "@/helpers/encode";
+import { UpdateUserDto } from "@/modules/user/dto/update-user.dto";
+import { ChangePasswordDto } from "@/modules/user/dto/change-password.dto";
+import { SetBlockDto } from "@/modules/user/dto/set-block.dto";
+import { SetRoleDto } from "@/modules/user/dto/set-role.dto";
+import { generateToken } from "@/helpers/generate-token";
 
 const MAX_LIMIT_USERS: number = 10000000;
 
