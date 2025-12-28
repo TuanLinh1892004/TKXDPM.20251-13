@@ -7,6 +7,8 @@ import { MailModule } from './modules/mail/mail.module';
 import { ProductModule } from './modules/product/product.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { CurrencyModule } from './modules/currency/currency.module';
+import { CloudModule } from './modules/cloud/cloud.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { PaymentModule } from './modules/payment/payment.module';
     MailModule,
     ProductModule,
     PaymentModule,
+    CurrencyModule,
+    CloudModule,
   ],
 })
 export class AppModule { }

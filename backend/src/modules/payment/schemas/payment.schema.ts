@@ -16,11 +16,8 @@ export class Payment extends mongoose.Document {
     @Prop({ required: true })
     value: number;
 
-    @Prop({ required: true, default: 'pending' })
-    status: PaymentStatus;
-
     @Prop({ type: Object })
-    data?: Object;
+    data?: any;
 }
 
 export const PaymentSchema = SchemaFactory.createForClass(Payment);

@@ -1,6 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, UseGuards, Req, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { FileInterceptor } from '@nestjs/platform-express';
+import { imageMulterConfig } from '../cloud/configs/image.config';
 
 @Controller('product')
 export class ProductController {
@@ -81,5 +83,12 @@ export class ProductController {
     @Get('/price')
     getProductsFilterByPrice(@Query('min') min?: any, @Query('max') max?: any, @Query('skip') skip?: any, @Query('limit') limit?: any) {
         return this.productService.getProductsFilterByPrice(min, max, skip, limit);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('/change-image/:id')
+    @UseInterceptors(FileInterceptor('image', imageMulterConfig))
+    changeImange(@Req() req: any, @Param('id') id: any, @UploadedFile() image: Express.Multer.File) {
+        return this.productService.changeImange(req.user, id, image);
     }
 }

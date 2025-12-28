@@ -9,10 +9,12 @@ import { CD, CDSchema } from "./schemas/product/cd.schema";
 import { DVD, DVDSchema } from "./schemas/product/dvd.schema";
 import { UserModule } from "../user/user.module";
 import { Manager, ManagerSchema } from "./schemas/manager.schema";
+import { CloudModule } from "../cloud/cloud.module";
 
 @Module({
     imports: [
         UserModule,
+        CloudModule,
         MongooseModule.forFeature([
             { name: Manager.name, schema: ManagerSchema },
             {

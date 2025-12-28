@@ -21,4 +21,9 @@ export class PaymentController {
     checkPayment(@Param('id') id: any) {
         return this.paymentService.checkPayment(id);
     }
+
+    @Get('/pay/:id')
+    pay(@Param('id') id: any) {
+        return this.paymentService.pay(id);
+    }
 }

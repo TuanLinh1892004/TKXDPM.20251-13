@@ -11,6 +11,7 @@ import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_B
 import { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
 import { SetStatusDto } from './dto/set-status.dto';
+import { CloudService } from '../cloud/cloud.service';
 
 const MAX_LIMIT_PRODUCTS: number = 10000000;
 
@@ -18,6 +19,7 @@ const MAX_LIMIT_PRODUCTS: number = 10000000;
 export class ProductService {
     constructor(
         private readonly userService: UserService,
+        private readonly cloudService: CloudService,
         @InjectModel(Manager.name) private managerModel: Model<Manager>,
         @InjectModel(Product.name) private productModel: Model<Product>,
         @InjectModel(Book.name) private bookModel: Model<Book>,
@@ -290,5 +292,29 @@ export class ProductService {
         }
 
         return this.productModel.find(filter).skip(skip).limit(limit).exec();
+    }
+
+    // set product image
+    async changeImange(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
+        const manager = await this.getAndValidateManager(reqUser.email);
+        const product = await this.getProductById(id);
+
+        try {
+            await this.cloudService.deleteImage(product.image.id);
+        } catch {}
+        
+        const updatedImage = await this.cloudService.uploadImage(image, 'images');
+        product.image = { url: updatedImage.url, id: updatedImage.id };
+        const updatedProduct = await product.save();
+
+        manager.history.push({
+            action: "editing",
+            date: new Date(),
+            productIds: [updatedProduct._id],
+            description: `updated product ${updatedProduct._id}, image: ${JSON.stringify(updatedProduct.image)}`
+        });
+        await manager.save();
+
+        return updatedProduct;
     }
 }
