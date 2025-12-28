@@ -1,0 +1,19 @@
+import multer from 'multer';
+
+export interface Image {
+    url: string;
+    id: string;
+}
+
+export const imageMulterConfig = {
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 2 * 1024 * 1024, // max 2MB
+    },
+    fileFilter: (req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+            return cb(new Error('Only image files are allowed'), false);
+        }
+        cb(null, true);
+    },
+};

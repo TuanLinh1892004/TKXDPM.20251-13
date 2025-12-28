@@ -1,4 +1,5 @@
-import { User } from '@/modules/user/schemas/user.schema';
+import type { Image } from '../../cloud/configs/image.config';
+import { User } from '../../user/schemas/user.schema';
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
 
@@ -49,6 +50,9 @@ export class Product extends mongoose.Document {
 
     @Prop({ required: true, ref: User.name })
     owner: string;
+
+    @Prop({ type: Object })
+    image: Image;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
