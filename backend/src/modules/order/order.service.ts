@@ -157,13 +157,13 @@ export class OrderService {
     async getOrders(skip: any = 0, limit: any = MAX_LIMIT_ORDERS): Promise<Order[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.orderModel.find().skip(skip).limit(limit).exec();
+        return this.orderModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getOrdersByProductManager(email: string, skip: any = 0, limit: any = MAX_LIMIT_ORDERS): Promise<Order[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.orderModel.find({ productManagerEmail: email }).skip(skip).limit(limit).exec();
+        return this.orderModel.find({ productManagerEmail: email }).sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getOrderById(id: ObjectId): Promise<Order> {
@@ -175,7 +175,7 @@ export class OrderService {
     async getOrdersByCustomer(email: string, skip: any = 0, limit: any = MAX_LIMIT_ORDERS): Promise<Order[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.orderModel.find({ customerEmail: email }).skip(skip).limit(limit).exec();
+        return this.orderModel.find({ customerEmail: email }).sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     // reject order if order expired
@@ -185,7 +185,6 @@ export class OrderService {
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
         if (order.status != "created") throw new BadRequestException("Order status invalid");
         if (order.expires > new Date()) throw new BadRequestException("Order not expires yet");
-        const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
         order.status = "rejected";
         const updatedOrder = await order.save();
         return updatedOrder;
@@ -197,7 +196,6 @@ export class OrderService {
         if (!order) throw new BadRequestException("Order not found");
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
         if (order.status != "paid") throw new BadRequestException("Order status invalid");
-        const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
         order.status = "delivered";
         const updatedOrder = await order.save();
         return updatedOrder;
@@ -229,7 +227,6 @@ export class OrderService {
             order.status != "delivered" &&
             order.status != 'cancelled'
         ) throw new BadRequestException("Order status invalid");
-        const productManager = await this.userService.getProductManagerByEmail(reqUser.email);
         await this.orderModel.findByIdAndDelete(id);
         return `Order ${id} deleted successfully`;
     }

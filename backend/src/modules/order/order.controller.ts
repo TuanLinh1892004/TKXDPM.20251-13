@@ -28,6 +28,11 @@ export class OrderController {
         return this.orderService.calculateFee(body);
     }
 
+    @Post('/check-quantity')
+    checkQuantity(@Body() body: any) {
+        return this.orderService.checkQuantity(body);
+    }
+
     @Post('/create-order')
     createOrder(@Body() body: any) {
         return this.orderService.createOrder(body);

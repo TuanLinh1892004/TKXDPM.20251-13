@@ -39,7 +39,7 @@ export function OrderCard({ id, date, status, total, items, trackingNumber }: Or
         </div>
         <div>
           <p className="text-xs text-muted-foreground mb-1">Total</p>
-          <p className="font-semibold text-primary text-lg">${total.toFixed(2)}</p>
+          <p className="font-semibold text-primary text-lg">{total.toLocaleString()} VND</p>
         </div>
       </div>
 

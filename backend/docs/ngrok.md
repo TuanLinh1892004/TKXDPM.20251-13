@@ -7,12 +7,12 @@ Tải trên microsoft store: https://dashboard.ngrok.com/get-started/setup/windo
 Chạy lệnh sau:
 
 ```bash
-ngrok http 3000
+ngrok http 3113
 ```
 
 Bạn sẽ nhận được thông báo sau:
 ```bash
-https://cornelius-unedified-miah.ngrok-free.dev -> http://localhost:3000 
+https://cornelius-unedified-miah.ngrok-free.dev -> http://localhost:3113 
 ```
 
 Đây tức là có 1 pulic domain trỏ tới cái localhost của bạn, thay domain này vào .env

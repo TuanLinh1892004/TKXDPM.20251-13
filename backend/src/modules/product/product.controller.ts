@@ -46,6 +46,11 @@ export class ProductController {
         return this.productService.getProducts(skip, limit);
     }
 
+    @Post('/ids')
+    getProductsByIds(@Body() body: any) {
+        return this.productService.getProductsByIds(body);
+    }
+
     @Get('/product/:id')
     getProductById(@Param('id') id: any) {
         return this.productService.getProductById(id);
@@ -75,20 +80,20 @@ export class ProductController {
         return this.productService.deleteProducts(req.user, body);
     }
 
-    @Get('/title/:title')
-    getProductsByTitle(@Param('title') title: string, @Query('skip') skip?: any, @Query('limit') limit?: any) {
-        return this.productService.getProductsByTitle(title, skip, limit);
+    @Get('/additional/:type/')
+    getProductsWithAdditional(@Param('type') type: number, @Query('title') title?: any, @Query('min') min?: any, @Query('max') max?: any, @Query('skip') skip?: any, @Query('limit') limit?: any) {
+        return this.productService.getProductsWithAdditional(type, title, min, max, skip, limit);
     }
 
-    @Get('/price')
-    getProductsFilterByPrice(@Query('min') min?: any, @Query('max') max?: any, @Query('skip') skip?: any, @Query('limit') limit?: any) {
-        return this.productService.getProductsFilterByPrice(min, max, skip, limit);
+    @Get('/random/:type/')
+    getRandomProducts(@Param('type') type: number, @Query('limit') limit?: any) {
+        return this.productService.getRandomProducts(type, limit)
     }
 
     @UseGuards(JwtAuthGuard)
     @Post('/change-image/:id')
     @UseInterceptors(FileInterceptor('image', imageMulterConfig))
-    changeImange(@Req() req: any, @Param('id') id: any, @UploadedFile() image: Express.Multer.File) {
-        return this.productService.changeImange(req.user, id, image);
+    changeImage(@Req() req: any, @Param('id') id: any, @UploadedFile() image: Express.Multer.File) {
+        return this.productService.changeImage(req.user, id, image);
     }
 }

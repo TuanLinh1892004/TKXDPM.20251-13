@@ -18,7 +18,7 @@ export interface Dimension {
 
 export interface CoreDetails {
     barcode?: string;
-    title?: string;
+    title: string;
     originalValue: number; // VND
     currentPrice: number; // VND
 }

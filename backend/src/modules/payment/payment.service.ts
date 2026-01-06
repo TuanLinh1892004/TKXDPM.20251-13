@@ -50,7 +50,7 @@ export class PaymentService {
     async getPayments(skip: any = 0, limit: any = MAX_LIMIT_PAYMENTS): Promise<Payment[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.paymentModel.find().skip(skip).limit(limit).exec();
+        return this.paymentModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     // update payment status

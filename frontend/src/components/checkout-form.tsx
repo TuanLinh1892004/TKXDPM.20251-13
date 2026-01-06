@@ -231,7 +231,7 @@ export function CheckoutForm({ onSubmit }: { onSubmit: (data: any) => void }) {
             Back
           </Button>
         )}
-        <Button type="submit" className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground">
+        <Button type="submit" className="flex-1 bg-primary hover:bg-primary/69 text-primary-foreground">
           {step === "shipping" ? "Continue to Payment" : "Place Order"}
         </Button>
       </div>

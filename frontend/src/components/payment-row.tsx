@@ -20,7 +20,7 @@ export function PaymentRow({ id, date, amount, method, status, orderId }: Paymen
       </td>
       <td className="px-6 py-4 text-muted-foreground">{new Date(date).toLocaleDateString()}</td>
       <td className="px-6 py-4">
-        <span className="font-semibold text-foreground">${amount.toFixed(2)}</span>
+        <span className="font-semibold text-foreground">{amount.toLocaleString()} VND</span>
       </td>
       <td className="px-6 py-4 text-muted-foreground">{method}</td>
       <td className="px-6 py-4">

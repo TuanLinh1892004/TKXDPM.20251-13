@@ -3,43 +3,100 @@
 import type React from "react"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Mail, Lock, Eye, EyeOff } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { cart, CartItem, clearAccessToken, clearLoginData, getAccessToken, getLoginData, setAccessToken, setLoginData } from "@/types"
+import { getUserByAccessToken, requestResetPassword } from "@/api/user"
+import { login } from "@/api/auth"
 
 export default function LoginPage() {
+  const [cartItems, setCartItems] = useState<CartItem[]>(cart.items);
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [rememberMe, setRememberMe] = useState(false);
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError("");
+    setSuccessMessage("");
+
+    if (!email.trim() || !password.trim()) {
+      setError("Vui lòng nhập đầy đủ Email và Password.");
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      if (rememberMe) setLoginData(email, password);
+      else clearLoginData();
 
-      // In a real app, you would send credentials to your backend
-      if (email && password) {
-        // Set logged in state (in a real app, use proper auth)
-        localStorage.setItem("isLoggedIn", "true")
-        localStorage.setItem("userEmail", email)
-        router.push("/")
-      }
-    } finally {
+      const data = await login({ email: email, password: password })
+      setAccessToken(data.data.accessToken);
+      router.push("/")
+    } catch (error) {
+      setError("Email hoặc mật khẩu không chính xác. Vui lòng thử lại!");
+    }
+    finally {
       setIsLoading(false)
     }
   }
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("");
+    setSuccessMessage("Vui lòng đợi trong giây lát...");
+
+    if (!email.trim()) {
+      setError("Vui lòng nhập Email để đặt lại mật khẩu.");
+      return;
+    }
+
+    try {
+      await requestResetPassword(email);
+      setSuccessMessage("Yêu cầu đã được gửi! Vui lòng kiểm tra email của bạn để nhận link reset mật khẩu.");
+    } catch (error) {
+      setSuccessMessage("");
+      setError("Email không tồn tại hoặc có lỗi xảy ra. Vui lòng thử lại!");
+    }
+  }
+
+  useEffect(() => {
+
+    const accessToken = getAccessToken();
+    (async () => {
+      if (accessToken && accessToken !== "") {
+        try {
+          await getUserByAccessToken(accessToken);
+          router.push("/")
+        } catch {
+          clearAccessToken();
+        }
+      }
+    })()
+
+    const { email, password } = getLoginData();
+    if (email !== "") {
+      setEmail(email);
+      setPassword(password);
+      setRememberMe(true);
+    }
+  }, [])
+
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Header 
+        cartItems={cartItems}
+      />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
@@ -48,7 +105,7 @@ export default function LoginPage() {
             {/* Header */}
             <div className="text-center mb-8">
               <h1 className="text-3xl font-bold text-foreground mb-2">Welcome Back</h1>
-              <p className="text-muted-foreground">Sign in to your ShopHub account</p>
+              <p className="text-muted-foreground">Sign in to your AIMS account</p>
             </div>
 
             {/* Login Form */}
@@ -95,51 +152,46 @@ export default function LoginPage() {
               {/* Remember Me & Forgot Password */}
               <div className="flex items-center justify-between text-sm">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="w-4 h-4 rounded border border-border" />
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border border-border"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
                   <span className="text-muted-foreground">Remember me</span>
                 </label>
-                <Link href="#" className="text-primary hover:underline">
+                <Link
+                  href="#"
+                  onClick={handleForgotPassword}
+                  className="text-primary hover:underline"
+                >
                   Forgot password?
                 </Link>
               </div>
 
+              {/* Display Success Message */}
+              {successMessage && (
+                <div className="bg-green-50 border border-green-200 text-green-600 text-sm p-3 rounded-lg mb-4 flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                  <span className="font-medium">{successMessage}</span>
+                </div>
+              )}
+
+              {/* Display Error */}
+              {error && (
+                <div className="bg-destructive/10 border border-destructive text-destructive text-sm p-3 rounded-lg mb-4 flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                  <span className="font-medium">{error}</span>
+                </div>
+              )}
+
               {/* Login Button */}
               <Button
                 type="submit"
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="w-full bg-primary hover:bg-primary/69 text-primary-foreground"
                 disabled={isLoading}
               >
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
-
-            {/* Divider */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-card text-muted-foreground">Or continue with</span>
-              </div>
-            </div>
-
-            {/* Social Login */}
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="w-full bg-transparent">
-                Google
-              </Button>
-              <Button variant="outline" className="w-full bg-transparent">
-                Facebook
-              </Button>
-            </div>
-
-            {/* Sign Up Link */}
-            <p className="text-center text-muted-foreground mt-6">
-              Don't have an account?{" "}
-              <Link href="/signup" className="text-primary hover:underline font-semibold">
-                Create one
-              </Link>
-            </p>
           </div>
         </div>
       </main>

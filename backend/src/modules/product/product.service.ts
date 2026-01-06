@@ -1,17 +1,18 @@
 import { Model, ObjectId } from 'mongoose';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Product, Category } from './schemas/product.schema';
-import { Book } from './schemas/product/book.schema';
-import { Newspaper } from './schemas/product/newspaper.schema';
-import { CD } from './schemas/product/cd.schema';
-import { DVD } from './schemas/product/dvd.schema';
+import { Product, Category, ProductDocument } from './schemas/product.schema';
+import { Book, BookDocument } from './schemas/product/book.schema';
+import { Newspaper, NewspaperDocument } from './schemas/product/newspaper.schema';
+import { CD, CDDocument } from './schemas/product/cd.schema';
+import { DVD, DVDDocument } from './schemas/product/dvd.schema';
 import { UserService } from '../user/user.service';
-import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH } from './schemas/manager.schema';
+import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH, ManagerDocument } from './schemas/manager.schema';
 import { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
 import { SetStatusDto } from './dto/set-status.dto';
 import { CloudService } from '../cloud/cloud.service';
+import { GetByIdsDto } from './dto/get-by-ids';
 
 const MAX_LIMIT_PRODUCTS: number = 10000000;
 
@@ -21,11 +22,11 @@ export class ProductService {
         private readonly userService: UserService,
         private readonly cloudService: CloudService,
         @InjectModel(Manager.name) private managerModel: Model<Manager>,
-        @InjectModel(Product.name) private productModel: Model<Product>,
-        @InjectModel(Book.name) private bookModel: Model<Book>,
-        @InjectModel(Newspaper.name) private newspaperModel: Model<Newspaper>,
-        @InjectModel(CD.name) private cdModel: Model<CD>,
-        @InjectModel(DVD.name) private dvdModel: Model<DVD>,
+        @InjectModel(Product.name) private productModel: Model<ProductDocument>,
+        @InjectModel(Book.name) private bookModel: Model<BookDocument>,
+        @InjectModel(Newspaper.name) private newspaperModel: Model<NewspaperDocument>,
+        @InjectModel(CD.name) private cdModel: Model<CDDocument>,
+        @InjectModel(DVD.name) private dvdModel: Model<DVDDocument>,
     ) { }
 
     private get model() {
@@ -118,19 +119,29 @@ export class ProductService {
     async getProductsByCategory(type: number, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.model[type].find().skip(skip).limit(limit).exec();
+        return this.model[type].find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getProductsByOwner(email: string, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.productModel.find({ owner: email }).skip(skip).limit(limit).exec();
+        return this.productModel.find({ owner: email }).sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getProducts(skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.productModel.find().skip(skip).limit(limit).exec();
+        return this.productModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
+    }
+
+    async getProductsByIds(dto: GetByIdsDto): Promise<any[]> {
+        let res: any[] = [];
+        for (let i = 0; i < dto.ids.length; i++) {
+            const product = await this.productModel.findById(dto.ids[i]).exec();
+            if (!product) res.push(null);
+            else res.push(product);
+        }
+        return res;
     }
 
     async getProductById(id: ObjectId): Promise<any> {
@@ -270,39 +281,39 @@ export class ProductService {
         return `Products deleted`;
     }
 
-    async getProductsByTitle(title: string, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
-        skip = Number(skip);
-        limit = Number(limit);
-        return this.productModel.find({
-            'coreDetails.title': { $regex: title, $options: 'i' }
-        }).skip(skip).limit(limit).exec();
-    }
-
-    async getProductsFilterByPrice(min?: any, max?: any, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+    async getProductsWithAdditional(type: number, title?: any, min?: any, max?: any, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+        if (title === undefined) title = "";
         if (min !== undefined) min = Number(min);
         if (max !== undefined) max = Number(max);
         skip = Number(skip);
         limit = Number(limit);
-
+        const model = (type < 0) ? this.productModel : this.model[type];
         const filter: any = {};
+        filter['coreDetails.title'] = { $regex: title, $options: 'i' };
         if (min !== undefined || max !== undefined) {
             filter['coreDetails.currentPrice'] = {};
             if (min !== undefined) filter['coreDetails.currentPrice'].$gte = min;
             if (max !== undefined) filter['coreDetails.currentPrice'].$lte = max;
         }
 
-        return this.productModel.find(filter).skip(skip).limit(limit).exec();
+        return model.find(filter).sort({ _id: -1 }).skip(skip).limit(limit).exec();
+    }
+
+    async getRandomProducts(type: number, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+        limit = Number(limit);
+        const model = (type < 0) ? this.productModel : this.model[type];
+        return model.aggregate([{ $sample: { size: limit } }])
     }
 
     // set product image
-    async changeImange(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
+    async changeImage(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
         const manager = await this.getAndValidateManager(reqUser.email);
         const product = await this.getProductById(id);
 
         try {
             await this.cloudService.deleteImage(product.image.id);
-        } catch {}
-        
+        } catch { }
+
         const updatedImage = await this.cloudService.uploadImage(image, 'images');
         product.image = { url: updatedImage.url, id: updatedImage.id };
         const updatedProduct = await product.save();

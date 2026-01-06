@@ -37,6 +37,12 @@ export class UserService {
         return user;
     }
 
+    async getUserByAccessToken(reqUser: JwtPayload): Promise<User> {
+        const user = await this.userModel.findOne({ email: reqUser.email }).exec();
+        if (!user) throw new BadRequestException("User email not found");
+        return user;
+    }
+
     async getAdministratorByEmail(email: string): Promise<User> {
         const user = await this.userModel.findOne({ email: email }).exec();
         if (!user) throw new BadRequestException("User email not found");
@@ -58,15 +64,16 @@ export class UserService {
         const user = await this.userModel.findOne({ email: createUserDto.email }).exec();
         if (user) throw new BadRequestException("User existed");
 
+        const newPassword = encode(generateToken())
         const newUser = await (new this.userModel({
             email: createUserDto.email,
-            encodedPassword: encode(createUserDto.password),
+            encodedPassword: encode(newPassword),
             blocked: false,
-            roleBitmask: createUserDto.roleBitmask,
+            roleBitmask: 0,
             name: createUserDto.name
         })).save();
 
-        await this.notify(newUser.email, "Account created", `Account ${newUser.email} created, details: ${JSON.stringify(newUser)}`);
+        await this.notify(newUser.email, "Account created", `Account ${newUser.email} created, password: ${newPassword}`);
 
         return newUser;
     }
@@ -75,15 +82,16 @@ export class UserService {
         const allUsers = await this.userModel.find().exec();
         if (allUsers.length != 0) throw new BadRequestException("Users list not empty");
 
+        const newPassword = encode(generateToken())
         const newUser = await (new this.userModel({
             email: createUserDto.email,
-            encodedPassword: encode(createUserDto.password),
+            encodedPassword: encode(newPassword),
             blocked: false,
-            roleBitmask: createUserDto.roleBitmask,
+            roleBitmask: (2**(Object.keys(role).length) - 1),
             name: createUserDto.name
         })).save();
 
-        await this.notify(newUser.email, "Account created", `Account ${newUser.email} created, details: ${JSON.stringify(newUser)}`);
+        await this.notify(newUser.email, "Account created", `Account ${newUser.email} created, password: ${newPassword}`);
 
         return newUser;
     }
@@ -91,7 +99,7 @@ export class UserService {
     async getUsers(skip: any = 0, limit: any = MAX_LIMIT_USERS): Promise<User[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.userModel.find().skip(skip).limit(limit).exec();
+        return this.userModel.find().sort({_id: -1}).skip(skip).limit(limit).exec();
     }
 
     async updateUser(reqUser: JwtPayload, updateUserDto: UpdateUserDto): Promise<User> {
@@ -143,7 +151,7 @@ export class UserService {
         user.encodedPassword = encode(changePasswordDto.newPassword);
         const updatedUser = await user.save();
 
-        await this.notify(user.email, "Account password changed", `Account ${user.email} password changed`);
+        await this.notify(user.email, "Account password changed", `Account ${user.email} password changed to: ${changePasswordDto.newPassword}`);
 
         return updatedUser;
     }
@@ -203,7 +211,7 @@ export class UserService {
         user.resetPassword = undefined;
         await user.save();
 
-        await this.notify(user.email, "New password", `Your new password: ${newPassword} \nUse this password login, after that, you can reset your password`);
+        await this.notify(user.email, "New password", `Your new password: ${newPassword} \nUse this password to login, after that, you can reset your password`);
 
         return `Check your mail again to get the new password`;
     }
