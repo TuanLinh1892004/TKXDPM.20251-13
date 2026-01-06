@@ -1,15 +1,15 @@
+import { CloudModule } from "@/modules/cloud/cloud.module";
+import { ProductController } from "@/modules/product/product.controller";
+import { ProductService } from "@/modules/product/product.service";
+import { Manager, ManagerSchema } from "@/modules/product/schemas/manager.schema";
+import { Product, ProductSchema } from "@/modules/product/schemas/product.schema";
+import { Book, BookSchema } from "@/modules/product/schemas/product/book.schema";
+import { CD, CDSchema } from "@/modules/product/schemas/product/cd.schema";
+import { DVD, DVDSchema } from "@/modules/product/schemas/product/dvd.schema";
+import { Newspaper, NewspaperSchema } from "@/modules/product/schemas/product/newspaper.schema";
+import { UserModule } from "@/modules/user/user.module";
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
-import { Product, ProductSchema } from "./schemas/product.schema";
-import { ProductController } from "./product.controller";
-import { ProductService } from "./product.service";
-import { Book, BookSchema } from "./schemas/product/book.schema";
-import { Newspaper, NewspaperSchema } from "./schemas/product/newspaper.schema";
-import { CD, CDSchema } from "./schemas/product/cd.schema";
-import { DVD, DVDSchema } from "./schemas/product/dvd.schema";
-import { UserModule } from "../user/user.module";
-import { Manager, ManagerSchema } from "./schemas/manager.schema";
-import { CloudModule } from "../cloud/cloud.module";
 
 @Module({
     imports: [

@@ -1,17 +1,17 @@
 import { Model, ObjectId } from 'mongoose';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Product, Category } from './schemas/product.schema';
-import { Book } from './schemas/product/book.schema';
-import { Newspaper } from './schemas/product/newspaper.schema';
-import { CD } from './schemas/product/cd.schema';
-import { DVD } from './schemas/product/dvd.schema';
-import { UserService } from '../user/user.service';
-import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH } from './schemas/manager.schema';
-import { JwtPayload } from '../auth/strategies/jwt.strategy';
-import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
-import { SetStatusDto } from './dto/set-status.dto';
-import { CloudService } from '../cloud/cloud.service';
+import { UserService } from '@/modules/user/user.service';
+import { CloudService } from '@/modules/cloud/cloud.service';
+import { Manager, MAX_PRODUCTS_DELETEABLE_PER_BATCH, MAX_PRODUCTS_DELETEABLE_PER_DAY } from '@/modules/product/schemas/manager.schema';
+import { Category, Product } from '@/modules/product/schemas/product.schema';
+import { Book } from '@/modules/product/schemas/product/book.schema';
+import { Newspaper } from '@/modules/product/schemas/product/newspaper.schema';
+import { CD } from '@/modules/product/schemas/product/cd.schema';
+import { DVD } from '@/modules/product/schemas/product/dvd.schema';
+import { JwtPayload } from '@/modules/auth/strategies/jwt.strategy';
+import { SetStatusDto } from '@/modules/product/dto/set-status.dto';
+import { ManagerStockDto, StockDto } from '@/modules/product/dto/change-stock.dto';
 
 const MAX_LIMIT_PRODUCTS: number = 10000000;
 
@@ -19,7 +19,7 @@ const MAX_LIMIT_PRODUCTS: number = 10000000;
 export class ProductService {
     constructor(
         private readonly userService: UserService,
-        private readonly cloudService: CloudService,
+        private readonly cloudService: CloudService ,
         @InjectModel(Manager.name) private managerModel: Model<Manager>,
         @InjectModel(Product.name) private productModel: Model<Product>,
         @InjectModel(Book.name) private bookModel: Model<Book>,
