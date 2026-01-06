@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, UseGuards, Req, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
-import { ProductService } from './product.service';
-import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { imageMulterConfig } from '@/modules/cloud/configs/image.config';
+import { ProductService } from '@/modules/product/product.service';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { imageMulterConfig } from '../cloud/configs/image.config';
 
 @Controller('product')
 export class ProductController {
