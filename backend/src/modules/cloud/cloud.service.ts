@@ -1,6 +1,6 @@
+import { Image } from "@/modules/cloud/configs/image.config";
+import { CloudProvider } from "@/modules/cloud/providers/cloud.provider";
 import { Injectable } from "@nestjs/common";
-import { CloudProvider } from "./providers/cloud.provider";
-import { Image } from "./configs/image.config";
 
 @Injectable()
 export class CloudService {

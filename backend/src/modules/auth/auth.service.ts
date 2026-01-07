@@ -1,8 +1,8 @@
+import { encode } from '@/helpers/encode';
+import { LoginDto } from '@/modules/auth/dto/login.dto';
+import { UserService } from '@/modules/user/user.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UserService } from '../user/user.service';
-import { LoginDto } from './dto/login.dto';
-import { encode } from '../../helpers/encode';
 
 @Injectable()
 export class AuthService {
