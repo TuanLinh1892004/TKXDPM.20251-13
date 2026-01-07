@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, Query, Post, UseGuards } from "@nestjs/common";
-import { PaymentService } from "./payment.service";
+import { PaymentService } from "@/modules/payment/payment.service";
+import { Controller, Get, Param, Query, Post } from "@nestjs/common";
 
 @Controller('payment')
 export class PaymentController {

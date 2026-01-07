@@ -1,5 +1,5 @@
 import { IsBoolean, IsEnum, IsNumber, isString, IsString, Min } from "class-validator";
-import type { PaymentMethod } from "../schemas/payment.schema";
+import type { PaymentMethod } from "@/modules/payment/schemas/payment.schema";
 
 export class CreatePaymentDto {
     @IsString()

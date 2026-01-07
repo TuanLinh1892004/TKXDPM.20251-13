@@ -1,5 +1,6 @@
-import { CardCapturePayment, CardCreatePaymentDto, CardGetStatus } from "../../dto/create-payment.dto";
-import { PaymentStatus } from "../../schemas/payment.schema";
+import { CardCapturePayment, CardCreatePaymentDto, CardGetStatus } from "@/modules/payment/dto/create-payment.dto";
+import { PaymentStatus } from "@/modules/payment/schemas/payment.schema";
+
 
 export const CARD_GATEWAY = Symbol("CARD_GATEWAY")
 

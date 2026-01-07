@@ -1,5 +1,6 @@
-import { QRCreatePaymentDto, QRGetStatus } from "../../dto/create-payment.dto";
-import { PaymentStatus } from "../../schemas/payment.schema";
+import { QRCreatePaymentDto, QRGetStatus } from "@/modules/payment/dto/create-payment.dto";
+import { PaymentStatus } from "@/modules/payment/schemas/payment.schema";
+
 
 export const QR_GATEWAY = Symbol("QR_GATEWAY");
 
