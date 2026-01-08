@@ -45,7 +45,7 @@ export class ProductService {
     }
 
     private validatePrice(origin?: number, current?: number) {
-        if (origin && current && (current < origin * 0.3 || current > origin * 1.5)) throw new BadRequestException(`CurrentPrice not valid`);
+        if (origin && current && (current < origin * 0.3 || current > origin * 1.5)) throw new BadRequestException(`CurrentPrice should >= 0.3 originValue and <= 1.5 originValue`);
     }
 
     // get manager
@@ -95,14 +95,12 @@ export class ProductService {
 
         const manager = await this.getAndValidateManager(reqUser.email);
 
-        const { coreDetails } = dto;
-        if (coreDetails && coreDetails.originalValue && coreDetails.currentPrice) this.validatePrice(coreDetails.originalValue, coreDetails.currentPrice);
+        dto.coreDetails.currentPrice = dto.coreDetails.originalValue;
 
         const newProduct = await (new model({
             ...dto,
             category: type,
             owner: manager.email,
-            quantity: 0,
         })).save();
 
         manager.history.push({
@@ -135,13 +133,8 @@ export class ProductService {
     }
 
     async getProductsByIds(dto: GetByIdsDto): Promise<any[]> {
-        let res: any[] = [];
-        for (let i = 0; i < dto.ids.length; i++) {
-            const product = await this.productModel.findById(dto.ids[i]).exec();
-            if (!product) res.push(null);
-            else res.push(product);
-        }
-        return res;
+        const products = await this.productModel.find({ _id: { $in: dto.ids } }).exec();
+        return dto.ids.map(id => products.find(p => p._id.toString() === id.toString()) || undefined);
     }
 
     async getProductById(id: ObjectId): Promise<any> {
@@ -151,13 +144,15 @@ export class ProductService {
     }
 
     async updateProduct(reqUser: JwtPayload, id: ObjectId, dto: any): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
         const { coreDetails } = dto;
-        if (coreDetails && coreDetails.originalValue && coreDetails.currentPrice) this.validatePrice(coreDetails.originalValue, coreDetails.currentPrice);
+        if (coreDetails && coreDetails.currentPrice) this.validatePrice(product.coreDetails.originalValue, coreDetails.currentPrice);
 
         const beforeUpdate = product.toObject();
 
@@ -166,9 +161,8 @@ export class ProductService {
         }
 
         product.category = beforeUpdate.category;
-        product.quantity = beforeUpdate.quantity;
-        product.status = beforeUpdate.status;
         product.owner = beforeUpdate.owner;
+        product.coreDetails.originalValue = beforeUpdate.coreDetails.originalValue;
 
         const updatedProduct = await product.save();
 
@@ -184,8 +178,10 @@ export class ProductService {
     }
 
     async setStatus(reqUser: JwtPayload, id: ObjectId, dto: SetStatusDto): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
@@ -206,12 +202,15 @@ export class ProductService {
 
     // add stock, can add negative number
     async productManagerAddStock(reqUser: JwtPayload, id: ObjectId, dto: ManagerStockDto): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
         product.quantity += dto.quantity;
+        if (product.quantity < 0) throw new BadRequestException("New quantity should not < 0")
 
         const updatedProduct = await product.save();
 
@@ -258,14 +257,18 @@ export class ProductService {
         if (manager.deleted + dto.ids.length > MAX_PRODUCTS_DELETEABLE_PER_DAY) throw new BadRequestException(`Cannot delete more than ${MAX_PRODUCTS_DELETEABLE_PER_DAY} per day`);
         if (new Set(dto.ids).size != dto.ids.length) throw new BadRequestException("Product id not unique");
 
-        for (let i = 0; i < dto.ids.length; i++) {
-            const product = await this.productModel.findById(dto.ids[i]);
-            if (!product) throw new BadRequestException(`Product ${dto.ids[i]} not found`);
-            if (product.quantity != 0) throw new BadRequestException(`Product ${dto.ids[i]} not empty`);
-            if (product.owner != manager.email) throw new BadRequestException(`Product ${dto.ids[i]} not owned by caller`)
-        }
+        const products = await this.getProductsByIds({ids: dto.ids});
 
         for (let i = 0; i < dto.ids.length; i++) {
+            if (!products[i]) throw new BadRequestException(`Product ${dto.ids[i]} not found`);
+            if (products[i].quantity != 0) throw new BadRequestException(`Product ${products[i].coreDetails.title} not empty`);
+            if (products[i].owner != manager.email) throw new BadRequestException(`Product ${products[i].coreDetails.title} not owned by caller`)
+        }
+        
+        for (let i = 0; i < dto.ids.length; i++) {
+            try {
+                if (products[i].image && products[i].image.id) await this.cloudService.deleteImage(products[i].image.id);
+            } catch { }
             await this.productModel.findByIdAndDelete(dto.ids[i]);
         }
 
@@ -307,11 +310,13 @@ export class ProductService {
 
     // set product image
     async changeImage(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         try {
-            await this.cloudService.deleteImage(product.image.id);
+            if (product.image && product.image.id) await this.cloudService.deleteImage(product.image.id);
         } catch { }
 
         const updatedImage = await this.cloudService.uploadImage(image, 'images');
@@ -324,6 +329,7 @@ export class ProductService {
             productIds: [updatedProduct._id],
             description: `updated product ${updatedProduct._id}, image: ${JSON.stringify(updatedProduct.image)}`
         });
+        
         await manager.save();
 
         return updatedProduct;

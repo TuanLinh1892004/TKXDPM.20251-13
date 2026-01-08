@@ -8,7 +8,6 @@ import type { QRInterface } from "./gateways/interfaces/qr.interface";
 import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
 import type { CardInterface } from "./gateways/interfaces/card.interface";
 import { encodeToNumber } from "@/helpers/encode";
-import { CurrencyService } from "../currency/currency.service";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 

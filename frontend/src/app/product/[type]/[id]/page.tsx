@@ -58,7 +58,7 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
       setCartItems(cart.items);
       setAddToCartStatus({ message: `Added ${quantity} item(s) to cart!`, type: "success" });
     } catch (error) {
-      setAddToCartStatus({ message: `Error ${error}`, type: "error" });
+      setAddToCartStatus({ message: `${error}`, type: "error" });
     }
     setAddingToCart(false);
   }
@@ -208,7 +208,7 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
                 <h3 className="text-xl font-semibold text-foreground mb-2">Barcode</h3>
                 <div className="bg-white inline-block overflow-hidden">
                   <Barcode
-                    value={"8931234567890"}
+                    value={product.coreDetails.barcode}
                     width={1.8}
                     height={40}
                     fontSize={14}
@@ -279,45 +279,44 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
                 </Button>
               </div>
             </div>
-
           </div>
         </div>
 
         {/* Book */}
         {Number(resolvedParams.type) === Category.book && book && (
-          <div className="mt-4 p-4 bg-muted/30 rounded-lg border border-border/50">
-            <h1 className="text-2xl font-bold mb-3 border-b pb-2">Book Information</h1>
+          <div className="mt-4 p-4 bg-muted/30 rounded-lg border border-border/50 text-left">
+            <h1 className="text-2xl font-bold mb-3 pb-2">Book Information</h1>
             <div className="space-y-2">
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Authors:</span>
                 <span className="font-medium text-right">{book.authors.join(", ")}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Cover:</span>
                 <span className="font-medium capitalize">{book.coverType}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Publisher:</span>
                 <span className="font-medium">{book.publisher}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Published:</span>
                 <span className="font-medium">{new Date(book.publicationDate).toLocaleDateString('vi-VN')}</span>
               </div>
               {book.additional && book.additional.numberOfPages &&
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Number of Pages:</span>
                   <span className="font-medium">{book.additional.numberOfPages}</span>
                 </div>
               }
               {book.additional && book.additional.language &&
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Language:</span>
                   <span className="font-medium">{book.additional.language}</span>
                 </div>
               }
               {book.additional && book.additional.genre &&
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Genre:</span>
                   <span className="font-medium">{book.additional.genre}</span>
                 </div>
@@ -329,46 +328,46 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
         {/* Newspaper */}
         {Number(resolvedParams.type) === Category.newspaper && newspaper && (
           <div className="mt-4 p-4 bg-muted/30 rounded-lg border border-border/50 text-left">
-            <h1 className="text-2xl font-bold mb-3 border-b pb-2">Newspaper Information</h1>
+            <h1 className="text-2xl font-bold mb-3 pb-2">Newspaper Information</h1>
             <div className="space-y-2">
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Editor-in-Chief:</span>
-                <span className="font-medium">{newspaper.editorInChef}</span>
+                <span className="font-medium">{newspaper.editorInChief}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Publisher:</span>
                 <span className="font-medium">{newspaper.publisher}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Published Date:</span>
                 <span className="font-medium">{new Date(newspaper.publicationDate).toLocaleDateString('vi-VN')}</span>
               </div>
               {newspaper.additional && newspaper.additional.issueNumber && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Issue Number:</span>
                   <span className="font-medium">{newspaper.additional.issueNumber}</span>
                 </div>
               )}
               {newspaper.additional && newspaper.additional.publicationFrequency && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Frequency:</span>
                   <span className="font-medium">{newspaper.additional.publicationFrequency}</span>
                 </div>
               )}
               {newspaper.additional && newspaper.additional.issn && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">ISSN:</span>
-                  <span className="font-medium font-mono">{newspaper.additional.issn}</span>
+                  <span className="font-medium">{newspaper.additional.issn}</span>
                 </div>
               )}
               {newspaper.additional && newspaper.additional.language && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Language:</span>
-                  <span className="font-medium font-mono">{newspaper.additional.language}</span>
+                  <span className="font-medium">{newspaper.additional.language}</span>
                 </div>
               )}
               {newspaper.additional && newspaper.additional.sections && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Sections:</span>
                   <span className="font-medium font-mono">{newspaper.additional.sections}</span>
                 </div>
@@ -380,26 +379,47 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
         {/* CD */}
         {Number(resolvedParams.type) === Category.cd && cd && (
           <div className="mt-4 p-4 bg-muted/30 rounded-lg border border-border/50 text-left">
-            <h1 className="text-2xl font-bold mb-3 border-b pb-2">CD Information</h1>
+            <h1 className="text-2xl font-bold mb-3 pb-2">CD Information</h1>
             <div className="space-y-2">
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Artists:</span>
                 <span className="font-medium text-right">{cd.artists.join(", ")}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Genre:</span>
                 <span className="font-medium">{cd.genre}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Record Labels:</span>
                 <span className="font-medium text-right">{cd.recordLabels.join(", ")}</span>
               </div>
-              <div className="flex justify-between text-l">
-                <span className="text-muted-foreground">Tracks:</span>
-                <span className="font-medium">{cd.tracksList.length} tracks</span>
+              <div className="flex flex-col gap-2 pt-2 border-b border-border last:border-0 py-3">
+                <span className="text-muted-foreground text-l">Tracks List:</span>
+                <div className="bg-background/50 rounded-md border border-border/40 overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] font-bold">
+                      <tr>
+                        <th className="px-4 py-2 text-left w-12">#</th>
+                        <th className="px-2 py-2 text-left">Title</th>
+                        <th className="px-4 py-2 text-right">Length</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/30">
+                      {cd.tracksList.map((track, index) => (
+                        <tr key={index} className="hover:bg-muted/20 transition-colors">
+                          <td className="px-4 py-2 text-muted-foreground">{index + 1}</td>
+                          <td className="px-2 py-2 font-medium">{track.title}</td>
+                          <td className="px-4 py-2 text-right text-muted-foreground">
+                            {Math.floor(track.length / 60)}:{String(track.length % 60).padStart(2, '0')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               {cd.additional && cd.additional.releaseDate && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Release Date:</span>
                   <span className="font-medium">{new Date(cd.additional.releaseDate).toLocaleDateString('vi-VN')}</span>
                 </div>
@@ -411,40 +431,40 @@ export default function ProductPage({ params }: { params: Promise<{ type: string
         {/* DVD */}
         {Number(resolvedParams.type) === Category.dvd && dvd && (
           <div className="mt-4 p-4 bg-muted/30 rounded-lg border border-border/50 text-left">
-            <h1 className="text-2xl font-bold mb-3 border-b pb-2">DVD Information</h1>
+            <h1 className="text-2xl font-bold mb-3 pb-2">DVD Information</h1>
             <div className="space-y-2">
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Director:</span>
                 <span className="font-medium">{dvd.director}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Disc Type:</span>
                 <span className="font-medium uppercase">{dvd.discType}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Runtime:</span>
                 <span className="font-medium">{dvd.runtime} minutes</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Studio:</span>
                 <span className="font-medium">{dvd.studio}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Language:</span>
                 <span className="font-medium">{dvd.language}</span>
               </div>
-              <div className="flex justify-between text-l">
+              <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                 <span className="text-muted-foreground">Subtitles:</span>
                 <span className="font-medium text-right">{dvd.subtitles.join(", ")}</span>
               </div>
               {dvd.additional && dvd.additional.releaseDate && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Release Date:</span>
                   <span className="font-medium">{new Date(dvd.additional.releaseDate).toLocaleDateString('vi-VN')}</span>
                 </div>
               )}
               {dvd.additional && dvd.additional.genre && (
-                <div className="flex justify-between text-l">
+                <div className="flex justify-between text-l border-b border-border last:border-0 py-3">
                   <span className="text-muted-foreground">Genre:</span>
                   <span className="font-medium">{dvd.additional.genre}</span>
                 </div>

@@ -19,7 +19,15 @@ export async function getUserByEmail(email: string): Promise<BaseResponse<UserRe
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -36,7 +44,15 @@ export async function getUserByAccessToken(accessToken: string): Promise<BaseRes
             Authorization: `Bearer ${accessToken}`,
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -55,7 +71,15 @@ export async function createUser(body: CreateUserRequest, accessToken: string): 
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -71,7 +95,15 @@ export async function getUsers(skip: number = 0, limit: number = 10000000): Prom
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -101,7 +133,15 @@ export async function updateUser(body: UpdateUserRequest, accessToken: string): 
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -120,7 +160,15 @@ export async function deleteUser(body: UpdateUserRequest, accessToken: string): 
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.text(),
         code: res.status,
@@ -139,7 +187,15 @@ export async function changePassword(body: ChangePasswordRequest, accessToken: s
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -158,7 +214,15 @@ export async function setBlock(body: SetBlockRequest, accessToken: string): Prom
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -177,7 +241,15 @@ export async function setRole(body: SetRoleRequest, accessToken: string): Promis
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -193,7 +265,15 @@ export async function requestResetPassword(email: string): Promise<BaseResponse<
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.text(),
         code: res.status,

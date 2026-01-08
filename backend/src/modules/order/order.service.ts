@@ -20,7 +20,6 @@ export class OrderService {
     constructor(
         private readonly productService: ProductService,
         private readonly paymentService: PaymentService,
-        private readonly userService: UserService,
         private readonly mailService: MailService,
         private readonly config: ConfigService,
         @InjectModel(Order.name) private orderModel: Model<Order>
@@ -44,10 +43,10 @@ export class OrderService {
         let totalValue = 0;
         let totalWeight = 0;
 
+        const products = await this.productService.getProductsByIds({ ids: dto.items.map(item => item.productId.toString()) });
         for (let i = 0; i < dto.items.length; i++) {
-            const product = await this.productService.getProductById(dto.items[i].productId);
-            totalValue += dto.items[i].quantity * (product.coreDetails.currentPrice);
-            totalWeight += dto.items[i].quantity * product.weight;
+            totalValue += dto.items[i].quantity * (products[i].coreDetails.currentPrice);
+            totalWeight += dto.items[i].quantity * products[i].weight;
         }
 
         if (["Hanoi", "Ho Chi Minh City"].includes(dto.province)) {
@@ -70,9 +69,9 @@ export class OrderService {
 
     // check if stock available
     async checkQuantity(dto: CheckQuantityDto): Promise<boolean> {
+        const products = await this.productService.getProductsByIds({ ids: dto.items.map(item => item.productId.toString()) });
         for (let i = 0; i < dto.items.length; i++) {
-            const product = await this.productService.getProductById(dto.items[i].productId);
-            if (dto.items[i].quantity > product.quantity || product.status != 'available') return false;
+            if (dto.items[i].quantity > products[i].quantity || products[i].status != 'available') return false;
         }
         return true;
     }
@@ -81,12 +80,12 @@ export class OrderService {
     async createOrder(dto: CreateOrderDto): Promise<Order> {
         // check items
         const productIds: any[] = []
+        const products = await this.productService.getProductsByIds({ ids: dto.items.map(item => item.productId.toString()) });
         for (let i = 0; i < dto.items.length; i++) {
             if (dto.items[i].quantity < 1) throw new BadRequestException("Invalid amount");
-            const product = await this.productService.getProductById(dto.items[i].productId);
-            if (product.quantity < dto.items[i].quantity) throw new BadRequestException(`Product ${product._id} not enough units`);
-            if (product.owner != dto.productManagerEmail) throw new BadRequestException(`Product ${product._id} invalid`);
-            if (product.status != "available") throw new BadRequestException(`Product ${product._id} not available`);
+            if (products[i].quantity < dto.items[i].quantity) throw new BadRequestException(`Product ${products[i]._id} not enough units`);
+            if (products[i].owner != dto.productManagerEmail) throw new BadRequestException(`Product ${products[i]._id} invalid`);
+            if (products[i].status != "available") throw new BadRequestException(`Product ${products[i]._id} not available`);
             productIds.push(dto.items[i].productId);
         }
         if (productIds.length != (new Set(productIds)).size) throw new BadRequestException("Products not unique");
@@ -122,24 +121,27 @@ export class OrderService {
         if (!order.paymentId) throw new BadRequestException("Order paymentId not initialized");
         if (await this.paymentService.checkPayment(order.paymentId) != 'succeeded') throw new BadRequestException('Payment not succeeded');
         // check quantity
-        for (let i = 0; i < order.items.length; i++) {
-            const product = await this.productService.getProductById(order.items[i].productId);
-            if (product.quantity < order.items[i].quantity) {
-                order.status = "out of stock";
-                const updatedOrder = await order.save();
-                await this.mailService.notifyUser({
+        const products = await this.productService.getProductsByIds({ ids: order.items.map(item => item.productId.toString()) });
+        const outOfStockIndex = order.items.findIndex((item, i) => products[i].quantity < item.quantity);
+        if (outOfStockIndex !== -1) {
+            order.status = "out of stock";
+            const [updatedOrder] = await Promise.all([
+                order.save(),
+                this.mailService.notifyUser({
                     email: order.customerEmail,
                     subject: "Order out of stock",
                     content: `Order ${order._id} out of stock, please contact ${order.productManagerEmail} to refund`
                 })
-                return updatedOrder;
-            };
+            ]);
+            return updatedOrder;
         }
         // reduce quantity
         for (let i = 0; i < order.items.length; i++) {
-            const product = await this.productService.getProductById(order.items[i].productId);
-            await this.productService.removeStock(product._id, { quantity: order.items[i].quantity });
+            await this.productService.removeStock(products[i]._id, { quantity: order.items[i].quantity });
         }
+
+        await Promise.all(order.items.map((item, i) => this.productService.removeStock(products[i]._id, { quantity: item.quantity })));
+
         order.status = "paid";
         const cancelToken = generateToken(); // token for cancel
         const updatedOrder = await order.save();
@@ -207,9 +209,7 @@ export class OrderService {
         if (!order) throw new BadRequestException("Order not found");
         if (order.status != "paid") throw new BadRequestException("Order status invalid");
 
-        for (let i = 0; i < order.items.length; i++) {
-            await this.productService.addStock(order.items[i].productId, { quantity: order.items[i].quantity});
-        }
+        await Promise.all(order.items.map(item => this.productService.addStock(item.productId, { quantity: item.quantity })));
 
         order.cancelToken = undefined;
         order.status = "cancelled";

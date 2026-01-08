@@ -49,7 +49,7 @@ export default function AccountPage() {
       setUser(res.data);
       setNameStatus({ message: "Name changed successfully!", type: "success" })
     } catch (error) {
-      setNameStatus({ message: `Error: ${error}`, type: "error" })
+      setNameStatus({ message: `${error}`, type: "error" })
     }
 
     setNameChanging(false);
@@ -73,7 +73,7 @@ export default function AccountPage() {
       setUser(res.data);
       setPasswordStatus({ message: "Password changed successfully, check your mail to see the new password", type: "success" });
     } catch (error) {
-      setPasswordStatus({ message: `Error: ${error}`, type: "error" });
+      setPasswordStatus({ message: `${error}`, type: "error" });
     }
 
     setPasswordChanging(false);
@@ -159,7 +159,7 @@ export default function AccountPage() {
                         <Button
                           onClick={() => { setNameInput(""); setNameEditing(true); }}
                           variant="outline"
-                          className="h-10 text-primary border-primary hover:bg-primary/5 px-6"
+                          className="h-10 text-primary border-primary hover:bg-primary/5"
                         >
                           Edit Name
                         </Button>

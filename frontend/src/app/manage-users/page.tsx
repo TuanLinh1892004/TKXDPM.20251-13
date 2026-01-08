@@ -10,13 +10,7 @@ import { clearAccessToken, getAccessToken, UserResponse, role, CartItem, cart, R
 import { getUserByAccessToken, updateUser, changePassword, getUsers, createUser, setRole, setBlock, deleteUser } from "@/api/user"
 import { ChevronDown, ChevronUp, Edit2, Eye, EyeOff, RotateCcw, Save, Shield, Trash2, User, UserPlus, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination"
+import { Pagination } from "@/components/pagnition"
 
 export default function ManageUsersPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>(cart.items);
@@ -48,7 +42,7 @@ export default function ManageUsersPage() {
       setUsers(fetchUsers.data.content);
       setNewUserStatus({ message: `Create user ${newUser.email} successfully`, type: "success" })
     } catch (error) {
-      setNewUserStatus({ message: `Create user ${newUser.email} error: ${error}`, type: "error" })
+      setNewUserStatus({ message: `${error}`, type: "error" })
     }
     setNewUserCreating(false);
   }
@@ -76,7 +70,7 @@ export default function ManageUsersPage() {
       setUsers(fetchUsers.data.content);
       setEditUserStatus({ message: `Update user ${newUser.email} name successfully`, type: "success", position: 'name' })
     } catch (error) {
-      setEditUserStatus({ type: "error", message: `Error: ${error}`, position: 'name' })
+      setEditUserStatus({ type: "error", message: `${error}`, position: 'name' })
     }
     setEditingUser({ ...editingUser, name: false });
   }
@@ -93,7 +87,7 @@ export default function ManageUsersPage() {
       setUsers(fetchUsers.data.content);
       setEditUserStatus({ message: `Update user ${newUser.email} role successfully`, type: "success", position: "role" })
     } catch (error) {
-      setEditUserStatus({ type: "error", message: `Error: ${error}`, position: "role" })
+      setEditUserStatus({ type: "error", message: `${error}`, position: "role" })
     }
     setEditingUser({ ...editingUser, role: false });
   }
@@ -110,7 +104,7 @@ export default function ManageUsersPage() {
       setUsers(fetchUsers.data.content);
       setEditUserStatus({ message: `Update user ${newUser.email} blocked status successfully`, type: "success", position: "block" })
     } catch (error) {
-      setEditUserStatus({ type: "error", message: `Error: ${error}`, position: "role" })
+      setEditUserStatus({ type: "error", message: `${error}`, position: "role" })
     }
     setEditingUser({ ...editingUser, block: false });
   }
@@ -131,7 +125,7 @@ export default function ManageUsersPage() {
       setUsers(fetchUsers.data.content);
       setEditUserStatus({ message: `Update user ${newUser.email} password successfully`, type: "success", position: 'password' })
     } catch (error) {
-      setEditUserStatus({ type: "error", message: `Error: ${error}`, position: 'password' })
+      setEditUserStatus({ type: "error", message: `${error}`, position: 'password' })
     }
     setEditingUser({ ...editingUser, password: false });
   }
@@ -201,7 +195,7 @@ export default function ManageUsersPage() {
           <div className="lg:col-span-3 space-y-8">
             {/* Users List */}
             <div className="bg-card rounded-lg p-8 border border-border">
-              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">User List</h2>
+              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">Users List</h2>
               {users.map((u) => (
                 <div key={u._id} className="bg-card rounded-lg border border-border overflow-hidden mt-2">
                   <div
@@ -231,7 +225,8 @@ export default function ManageUsersPage() {
                           </div>
                           <Button
                             onClick={handleEditUserName}
-                            className="bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 h-10 shadow-none font-medium"
+                            variant={"outline"}
+                            className="h-10 text-primary border-primary hover:bg-primary/5"
                             disabled={editingUser.name}
                           >
                             Save
@@ -251,7 +246,7 @@ export default function ManageUsersPage() {
                             <label className="font-semibold text-foreground flex items-center gap-2">Role</label>
                             <div className="flex flex-col">
                               {/* Administrator Role */}
-                              <div className="flex items-center justify-between py-3 border-b border-border last:border-0">
+                              <div className="flex items-center justify-between py-2 border-b border-border last:border-0">
                                 <span className="text-sm font-medium text-foreground">Administrator</span>
                                 <div className="flex items-center justify-between w-50 shrink-0">
                                   <span className={`text-sm font-bold ${role.administrator(u.roleBitmask) ? "text-green-600" : "text-destructive"}`}>
@@ -259,7 +254,8 @@ export default function ManageUsersPage() {
                                   </span>
                                   <Button
                                     onClick={(e) => handleEditUserRole(e, (u.roleBitmask ^ (2 ** Role.administrator)))}
-                                    className="bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 shadow-none font-medium"
+                                    variant={"outline"}
+                                    className="text-primary border-primary hover:bg-primary/5"
                                     disabled={editingUser.role}
                                   >
                                     {role.administrator(u.roleBitmask) ? "Unset Role" : "Set Role"}
@@ -268,7 +264,7 @@ export default function ManageUsersPage() {
                               </div>
 
                               {/* Product Manager Role */}
-                              <div className="flex items-center justify-between py-3 border-b border-border last:border-0">
+                              <div className="flex items-center justify-between py-2 border-b border-border last:border-0">
                                 <span className="text-sm font-medium text-foreground">Product Manager</span>
                                 <div className="flex items-center justify-between w-50 shrink-0">
                                   <span className={`text-sm font-bold ${role.productManager(u.roleBitmask) ? "text-green-600" : "text-destructive"}`}>
@@ -276,7 +272,8 @@ export default function ManageUsersPage() {
                                   </span>
                                   <Button
                                     onClick={(e) => handleEditUserRole(e, (u.roleBitmask ^ (2 ** Role.productManager)))}
-                                    className="bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 shadow-none font-medium"
+                                    variant={"outline"}
+                                    className="text-primary border-primary hover:bg-primary/5"
                                     disabled={editingUser.role}
                                   >
                                     {role.productManager(u.roleBitmask) ? "Unset Role" : "Set Role"}
@@ -305,7 +302,8 @@ export default function ManageUsersPage() {
                             </div>
                             <Button
                               onClick={(e) => handleEditUserBlock(e, !u.blocked)}
-                              className="bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 shadow-none font-medium"
+                              variant={"outline"}
+                              className="text-primary border-primary hover:bg-primary/5"
                               disabled={editingUser.block}
                             >
                               {u.blocked ? "Unblock" : "Block"}
@@ -344,7 +342,8 @@ export default function ManageUsersPage() {
                           </div>
                           <Button
                             onClick={handleEditUserPassword}
-                            className="bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 h-10 shadow-none font-medium"
+                            variant={"outline"}
+                            className="h-10 text-primary border-primary hover:bg-primary/5"
                             disabled={editingUser.password}
                           >
                             Reset
@@ -373,34 +372,12 @@ export default function ManageUsersPage() {
                 </div>
               ))}
               {/* Pagination controls */}
-              <Pagination className="mt-6">
-                <PaginationContent className="flex w-full items-center justify-between">
-                  {/* Previous */}
-                  <PaginationItem className="flex-1 flex justify-start">
-                    <PaginationPrevious
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        setPage(Math.max(page - 1, 0))
-                      }}
-                    />
-                  </PaginationItem>
-
-                  {/* Current page */}
-                  <PaginationItem className="flex-none">{pageToView + 1}</PaginationItem>
-
-                  {/* Next */}
-                  <PaginationItem className="ml-auto flex-1 flex justify-end">
-                    <PaginationNext
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        if (!false) setPage(page + 1)
-                      }}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+              <Pagination 
+                page={page}
+                onPageChange={setPage}
+                pageToView={pageToView}
+                lastPage={users.length<limit}
+              />
             </div>
 
             {/* Create New User */}
@@ -425,18 +402,17 @@ export default function ManageUsersPage() {
               </div>
               <div>
                 <Button
-                  className="bg-primary hover:bg-primary/69 text-primary-foreground mt-6"
+                  className="text-primary border-primary hover:bg-primary/5 mt-6"
+                  variant={"outline"}
                   onClick={handleCreateNewUser}
                   disabled={newUserCreating}
                 >
                   {newUserCreating ? "Creating User..." : "Create User"}
                 </Button>
                 {newUserStatus.type &&
-                  <div className="pt-2">
-                    <p className={`text-xs font-medium animate-in fade-in duration-300 ${newUserStatus.type === "success" ? "text-green-600" : "text-red-600"}`}>
-                      {newUserStatus.message}
-                    </p>
-                  </div>
+                  <p className={`pt-2 text-xs font-medium animate-in fade-in duration-300 ${newUserStatus.type === "success" ? "text-green-600" : "text-red-600"}`}>
+                    {newUserStatus.message}
+                  </p>
                 }
               </div>
             </div>

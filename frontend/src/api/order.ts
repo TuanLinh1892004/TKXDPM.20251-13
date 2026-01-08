@@ -20,7 +20,15 @@ export async function calculateFee(body: CalculateFeeRequest): Promise<BaseRespo
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -38,7 +46,15 @@ export async function checkQuantity(body: CheckQuantityRequest): Promise<BaseRes
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -56,7 +72,15 @@ export async function createOrder(body: CreateOrderRequest): Promise<BaseRespons
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -72,7 +96,15 @@ export async function payOrder(id: string): Promise<BaseResponse<OrderResponse>>
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -88,7 +120,15 @@ export async function getOrders(skip: number = 0, limit: number = 10000000): Pro
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -115,7 +155,15 @@ export async function getOrdersByProductManager(email: string, skip: number = 0,
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -142,7 +190,15 @@ export async function getOrder(id: string): Promise<BaseResponse<OrderResponse>>
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -158,7 +214,15 @@ export async function getOrdersByCustomer(email: string, skip: number = 0, limit
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -186,7 +250,15 @@ export async function rejectOrder(id: string, accessToken: string): Promise<Base
             'ngrok-skip-browser-warning': 'true',
         },
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -203,7 +275,15 @@ export async function deliverOrder(id: string, accessToken: string): Promise<Bas
             'ngrok-skip-browser-warning': 'true',
         },
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -220,7 +300,15 @@ export async function deleteOrder(id: string, accessToken: string): Promise<Base
             'ngrok-skip-browser-warning': 'true',
         },
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.text(),
         code: res.status,

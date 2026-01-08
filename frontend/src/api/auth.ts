@@ -16,7 +16,15 @@ export async function login(body: LoginRequest): Promise<BaseResponse<LoginRespo
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,

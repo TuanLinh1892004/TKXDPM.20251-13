@@ -26,7 +26,15 @@ export async function getManagerByEmail(email: string): Promise<BaseResponse<Man
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -45,7 +53,15 @@ export async function createBook(body: BookRequest, accessToken: string): Promis
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -64,7 +80,15 @@ export async function createNewspaper(body: NewspaperRequest, accessToken: strin
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -83,7 +107,15 @@ export async function createCD(body: CDRequest, accessToken: string): Promise<Ba
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -102,7 +134,15 @@ export async function createDVD(body: DVDRequest, accessToken: string): Promise<
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -118,7 +158,15 @@ export async function getProductsByCategory(category: number, skip: number = 0, 
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -145,7 +193,15 @@ export async function getProductsByOwner(email: string, skip: number = 0, limit:
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -172,7 +228,15 @@ export async function getProducts(skip: number = 0, limit: number = 10000000): P
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -201,7 +265,15 @@ export async function getProductsByIds(ids: string[]): Promise<BaseResponse<Pagi
         },
         body: JSON.stringify({ ids: ids })
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -228,7 +300,15 @@ export async function getBookById(id: string): Promise<BaseResponse<BookResponse
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -244,7 +324,15 @@ export async function getNewspaperById(id: string): Promise<BaseResponse<Newspap
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -260,7 +348,15 @@ export async function getCDById(id: string): Promise<BaseResponse<CDResponse>> {
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -276,7 +372,15 @@ export async function getDVDById(id: string): Promise<BaseResponse<DVDResponse>>
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -292,7 +396,15 @@ export async function getProductById(id: string): Promise<BaseResponse<ProductRe
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -311,7 +423,15 @@ export async function updateBook(id: string, body: BookRequest, accessToken: str
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -330,7 +450,15 @@ export async function updateNewspaper(id: string, body: NewspaperRequest, access
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -349,7 +477,15 @@ export async function updateCD(id: string, body: CDRequest, accessToken: string)
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -368,7 +504,15 @@ export async function updateDVD(id: string, body: DVDRequest, accessToken: strin
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -387,7 +531,15 @@ export async function setStatus(id: string, body: SetStatusRequest, accessToken:
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -406,7 +558,15 @@ export async function productManagerAddStock(id: string, body: ManagerAddStockRe
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,
@@ -425,7 +585,15 @@ export async function deleteProducts(body: DeleteProductsRequest, accessToken: s
         },
         body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.text(),
         code: res.status,
@@ -441,7 +609,15 @@ export async function getProductsWithAdditional(category: number, title: string,
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -468,7 +644,15 @@ export async function getRandomProducts(category: number, limit: number = 100000
             'ngrok-skip-browser-warning': 'true',
         }
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     const data = await res.json();
     return {
         data: {
@@ -500,7 +684,15 @@ export async function changeImage(id: string, imageFile: File, accessToken: stri
         },
         body: formData
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+        const err = await res.text();
+        let msg: any = err;
+        try {
+            msg = JSON.parse(err);
+            if (msg.message) msg = msg.message
+        } catch (error) {}
+        throw new Error(msg);
+    }
     return {
         data: await res.json(),
         code: res.status,

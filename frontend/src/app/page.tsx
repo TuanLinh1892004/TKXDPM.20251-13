@@ -6,19 +6,13 @@ import { Footer } from "@/components/footer"
 import { HeroBanner } from "@/components/hero-banner"
 import { ProductCard } from "@/components/product-card"
 import { CartSidebar } from "@/components/cart-sidebar";
-import { ProductResponse, Pagination as PageMeta, BaseResponse, categories, priceRange, getAccessToken, clearAccessToken, CartItem } from "@/types";
+import { ProductResponse, categories, priceRange, getAccessToken, clearAccessToken, CartItem } from "@/types";
 import { getProductsWithAdditional } from "@/api/product";
 import { cart } from "@/types";
 import type { UserResponse } from "@/types"
 import { getUserByAccessToken } from "@/api/user"
 import { Button } from "@/components/ui/button"
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationNext,
-    PaginationPrevious,
-} from "@/components/ui/pagination"
+import { Pagination } from "@/components/pagnition"
 
 export default function HomePage() {
     const [selectedCategoryId, setSelectedCategoryId] = useState(-1); // -1 = All
@@ -29,7 +23,6 @@ export default function HomePage() {
     const [cartItems, setCartItems] = useState<CartItem[]>(cart.items);
 
     const [page, setPage] = useState(0);
-    const [lastPage, setLastPage] = useState(false);
     const [pageToView, setPageToView] = useState(0);
     const [limit] = useState(20);
 
@@ -75,10 +68,9 @@ export default function HomePage() {
             try {
                 setError(null)
 
-                let res: BaseResponse<PageMeta<ProductResponse>> = await getProductsWithAdditional(selectedCategoryId, searchKeyword, priceRange[selectedPriceRangeIndex].min, priceRange[selectedPriceRangeIndex].max, page * limit, limit);
+                let res = await getProductsWithAdditional(selectedCategoryId, searchKeyword, priceRange[selectedPriceRangeIndex].min, priceRange[selectedPriceRangeIndex].max, page * limit, limit);
                 const data = res.data;
                 const items = data.content
-                setLastPage(data.content.length < limit);
 
                 if (!active) return;
                 setProducts(Array.isArray(items) ? items : [])
@@ -114,10 +106,10 @@ export default function HomePage() {
 
                         <Button
                             key="__ALL__"
-                            variant={selectedCategoryId === -1 ? "default" : "outline"}
+                            variant={"outline"}
                             size="sm"
                             onClick={() => handleCategoryChange(-1)}
-                            className={selectedCategoryId === -1 ? "bg-primary text-primary-foreground" : ""}
+                            className={selectedCategoryId === -1 ? "border-primary text-primary hover:bg-transparent hover:text-primary" : "hover:border-primary hover:text-primary hover:bg-transparent"}
                         >
                             All
                         </Button>
@@ -125,10 +117,11 @@ export default function HomePage() {
                         {categories.map((c, key) => (
                             <Button
                                 key={c}
-                                variant={selectedCategoryId === key ? "default" : "outline"}
+                                variant={"outline"}
                                 size="sm"
                                 onClick={() => handleCategoryChange(key)}
-                                className={selectedCategoryId === key ? "bg-primary text-primary-foreground" : ""}
+
+                                className={selectedCategoryId === key ? "border-primary text-primary hover:bg-transparent hover:text-primary" : "hover:border-primary hover:text-primary hover:bg-transparent"}
                                 title={c}
                             >
                                 {c}
@@ -148,21 +141,15 @@ export default function HomePage() {
 
                             <div className="flex flex-wrap gap-3">
                                 {priceRange.map((range, key) => {
-                                    const isActive = selectedPriceRangeIndex === key;
                                     return (
-                                        <button
+                                        <Button
                                             key={range.label}
+                                            variant={"outline"}
                                             onClick={() => handlePriceRangeChange(key)}
-                                            className={`
-                                                px-4 py-2 rounded-md border transition-all text-xs font-medium whitespace-nowrap cursor-pointer
-                                                ${isActive
-                                                    ? "bg-primary text-primary-foreground border-primary"
-                                                    : "bg-gray-50/50 border-gray-200 hover:border-primary hover:text-primary text-gray-600"
-                                                }
-                                            `}
+                                            className={selectedPriceRangeIndex === key ? "border-primary text-primary hover:bg-transparent hover:text-primary" : "hover:border-primary hover:text-primary hover:bg-transparent"}
                                         >
                                             {range.label}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -193,34 +180,14 @@ export default function HomePage() {
                 )}
 
                 {/* Pagination controls */}
-                <Pagination className="mt-6">
-                    <PaginationContent className="flex w-full items-center justify-between">
-                        {/* Previous */}
-                        <PaginationItem className="flex-1 flex justify-start">
-                            <PaginationPrevious
-                                href="#"
-                                onClick={(e) => {
-                                    e.preventDefault()
-                                    setPage(Math.max(page - 1, 0))
-                                }}
-                            />
-                        </PaginationItem>
-
-                        {/* Current page */}
-                        <PaginationItem className="flex-none">{pageToView + 1}</PaginationItem>
-
-                        {/* Next */}
-                        <PaginationItem className="ml-auto flex-1 flex justify-end">
-                            <PaginationNext
-                                href="#"
-                                onClick={(e) => {
-                                    e.preventDefault()
-                                    if (!lastPage) setPage(page + 1)
-                                }}
-                            />
-                        </PaginationItem>
-                    </PaginationContent>
-                </Pagination>
+                {!error &&
+                    <Pagination
+                        page={page}
+                        onPageChange={setPage}
+                        pageToView={pageToView}
+                        lastPage={products.length<limit}
+                    />
+                }
 
                 <div className="fixed bottom-6 right-6 z-50">
                     <CartSidebar

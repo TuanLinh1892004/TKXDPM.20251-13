@@ -70,7 +70,7 @@ export type NewspaperAdditional = {
 }
 
 export type NewspaperResponse = ProductResponse & {
-    editorInChef: string;
+    editorInChief: string;
     publisher: string;
     publicationDate: Date;
     additional?: NewspaperAdditional;
@@ -133,6 +133,7 @@ export type ProductRequest = {
     weight: number; // g
     coreDetails: CoreDetails;
     status: ProductStatus;
+    quantity: Number;
 }
 
 export type BookRequest = ProductRequest & {
@@ -144,7 +145,7 @@ export type BookRequest = ProductRequest & {
 }
 
 export type NewspaperRequest = ProductRequest & {
-    editorInChef: string;
+    editorInChief: string;
     publisher: string;
     publicationDate: Date;
     additional?: NewspaperAdditional;
