@@ -16,19 +16,12 @@ interface ProductCardProps {
     currentPrice: number;
     originalValue: number;
     imageUrl: string;
-    cart: Cart;
-    setCartItems: (items: CartItem[]) => void
+    quantity: number;
 }
 
-export function ProductCard({_id, category, title, currentPrice, originalValue, imageUrl, cart, setCartItems}: ProductCardProps) {
+export function ProductCard({_id, category, title, currentPrice, originalValue, imageUrl, quantity}: ProductCardProps) {
     const [isHovered, setIsHovered] = useState(false)
     const discount = Math.round(((originalValue - currentPrice) / originalValue) * 100 * 10) / 10
-
-    const handleAddToCart = (e: React.MouseEvent) => {
-        e.preventDefault();
-        cart.add({_id: _id, title: title, currentPrice: currentPrice, imageUrl: imageUrl, quantity: 1, category: category})
-        setCartItems(cart.items);
-    }
 
     return (
         <Link href={`/product/${category}/${_id}`}>
@@ -54,10 +47,11 @@ export function ProductCard({_id, category, title, currentPrice, originalValue, 
                 {/* Content */}
                 <div className="p-3 flex-1 flex flex-col">
                     {/* Title */}
-                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 mb-2 h-10">{categories[category]}: {title}</h3>
-
+                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 h-11">{categories[category]}: {title}</h3>
+                    {/* Available */}
+                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 h-6">Available: {quantity}</h3>
                     {/* Price */}
-                    <div className="mb-3 flex-1 flex items-end">
+                    <div className="flex-1 flex items-end">
                         <div className="flex items-center gap-2">
                             <span className="text-lg font-bold text-primary">{currentPrice.toLocaleString()} VND</span>
                             {originalValue > currentPrice && (
@@ -65,16 +59,6 @@ export function ProductCard({_id, category, title, currentPrice, originalValue, 
                             )}
                         </div>
                     </div>
-
-                    {/* Add to Cart Button */}
-                    <Button
-                        size="sm"
-                        className="w-full bg-primary hover:bg-primary/69 text-primary-foreground cursor-pointer"
-                        onClick={handleAddToCart}
-                    >
-                        <ShoppingCart size={16} className="mr-2"/>
-                        Add to Cart
-                    </Button>
                 </div>
             </div>
         </Link>

@@ -478,7 +478,7 @@ export default function ManageProductsPage() {
                             type="checkbox"
                             checked={selectedProducts.includes(p._id)}
                             onChange={() => {
-                              if (!selectedProducts.includes(p._id) && selectedProducts.length < 10 && selectedProducts.length + (manager ? manager.deleted : 0) < 20) setSelectedProducts([...selectedProducts, p._id]);
+                              if (!selectedProducts.includes(p._id)) setSelectedProducts([...selectedProducts, p._id]);
                               else setSelectedProducts(selectedProducts.filter((o) => (o != p._id)));
                             }}
                             onClick={(e) => e.stopPropagation()}
@@ -517,7 +517,7 @@ export default function ManageProductsPage() {
                         onClick={() => { setSelectedProducts([]) }}
                         className="text-sm font-medium text-primary hover:underline flex items-center gap-1 cursor-pointer"
                       >
-                        Clear
+                        Clear <span>{selectedProducts.length} products</span>
                       </button>
                     </div>
                   }

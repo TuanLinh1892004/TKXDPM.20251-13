@@ -166,8 +166,7 @@ export default function HomePage() {
                                 currentPrice={Number(p.coreDetails.currentPrice)}
                                 imageUrl={(p.image && p.image.url) ? p.image.url : "/placeholder.svg"}
                                 originalValue={Number(p.coreDetails.originalValue)}
-                                cart={cart}
-                                setCartItems={setCartItems}
+                                quantity={p.quantity}
                             />
                         ))}
                     </div>

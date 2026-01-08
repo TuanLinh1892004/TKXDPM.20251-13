@@ -106,7 +106,7 @@ export function CartSidebar({ cartItems, setCartItems }: CartSidebarProps) {
                     </div>
                     <Link href="/cart" className="w-full block">
                         <Button className="w-full bg-primary hover:bg-primary/69 text-primary-foreground">
-                            Checkout
+                            Go to Cart
                         </Button>
                     </Link>
                 </div>
