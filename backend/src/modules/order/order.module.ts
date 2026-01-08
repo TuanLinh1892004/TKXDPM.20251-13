@@ -13,7 +13,6 @@ import { MongooseModule } from "@nestjs/mongoose";
     imports: [
         ProductModule,
         PaymentModule,
-        UserModule,
         MailModule,
         MongooseModule.forFeature([
             { name: Order.name, schema: OrderSchema },

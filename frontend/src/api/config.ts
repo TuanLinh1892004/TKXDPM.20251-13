@@ -1,5 +1,4 @@
-export const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://192.168.32.60:8080"
+export const API_BASE_URL = 'https://cornelius-unedified-miah.ngrok-free.dev'
 
 export const apiConfig = {
     baseURL: API_BASE_URL,

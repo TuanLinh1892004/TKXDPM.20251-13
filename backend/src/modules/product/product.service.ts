@@ -1,17 +1,18 @@
 import { Model, ObjectId } from 'mongoose';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { UserService } from '@/modules/user/user.service';
-import { CloudService } from '@/modules/cloud/cloud.service';
-import { Manager, MAX_PRODUCTS_DELETEABLE_PER_BATCH, MAX_PRODUCTS_DELETEABLE_PER_DAY } from '@/modules/product/schemas/manager.schema';
-import { Category, Product } from '@/modules/product/schemas/product.schema';
-import { Book } from '@/modules/product/schemas/product/book.schema';
-import { Newspaper } from '@/modules/product/schemas/product/newspaper.schema';
-import { CD } from '@/modules/product/schemas/product/cd.schema';
-import { DVD } from '@/modules/product/schemas/product/dvd.schema';
-import { JwtPayload } from '@/modules/auth/strategies/jwt.strategy';
-import { SetStatusDto } from '@/modules/product/dto/set-status.dto';
-import { ManagerStockDto, StockDto } from '@/modules/product/dto/change-stock.dto';
+import { Product, Category, ProductDocument } from './schemas/product.schema';
+import { Book, BookDocument } from './schemas/product/book.schema';
+import { Newspaper, NewspaperDocument } from './schemas/product/newspaper.schema';
+import { CD, CDDocument } from './schemas/product/cd.schema';
+import { DVD, DVDDocument } from './schemas/product/dvd.schema';
+import { UserService } from '../user/user.service';
+import { Manager, MAX_PRODUCTS_DELETEABLE_PER_DAY, MAX_PRODUCTS_DELETEABLE_PER_BATCH, ManagerDocument } from './schemas/manager.schema';
+import { JwtPayload } from '../auth/strategies/jwt.strategy';
+import { ManagerStockDto, StockDto } from './dto/change-stock.dto';
+import { SetStatusDto } from './dto/set-status.dto';
+import { CloudService } from '../cloud/cloud.service';
+import { GetByIdsDto } from './dto/get-by-ids';
 
 const MAX_LIMIT_PRODUCTS: number = 10000000;
 
@@ -21,11 +22,11 @@ export class ProductService {
         private readonly userService: UserService,
         private readonly cloudService: CloudService ,
         @InjectModel(Manager.name) private managerModel: Model<Manager>,
-        @InjectModel(Product.name) private productModel: Model<Product>,
-        @InjectModel(Book.name) private bookModel: Model<Book>,
-        @InjectModel(Newspaper.name) private newspaperModel: Model<Newspaper>,
-        @InjectModel(CD.name) private cdModel: Model<CD>,
-        @InjectModel(DVD.name) private dvdModel: Model<DVD>,
+        @InjectModel(Product.name) private productModel: Model<ProductDocument>,
+        @InjectModel(Book.name) private bookModel: Model<BookDocument>,
+        @InjectModel(Newspaper.name) private newspaperModel: Model<NewspaperDocument>,
+        @InjectModel(CD.name) private cdModel: Model<CDDocument>,
+        @InjectModel(DVD.name) private dvdModel: Model<DVDDocument>,
     ) { }
 
     private get model() {
@@ -44,7 +45,7 @@ export class ProductService {
     }
 
     private validatePrice(origin?: number, current?: number) {
-        if (origin && current && (current < origin * 0.3 || current > origin * 1.5)) throw new BadRequestException(`CurrentPrice not valid`);
+        if (origin && current && (current < origin * 0.3 || current > origin * 1.5)) throw new BadRequestException(`CurrentPrice should >= 0.3 originValue and <= 1.5 originValue`);
     }
 
     // get manager
@@ -94,14 +95,12 @@ export class ProductService {
 
         const manager = await this.getAndValidateManager(reqUser.email);
 
-        const { coreDetails } = dto;
-        if (coreDetails && coreDetails.originalValue && coreDetails.currentPrice) this.validatePrice(coreDetails.originalValue, coreDetails.currentPrice);
+        dto.coreDetails.currentPrice = dto.coreDetails.originalValue;
 
         const newProduct = await (new model({
             ...dto,
             category: type,
             owner: manager.email,
-            quantity: 0,
         })).save();
 
         manager.history.push({
@@ -118,19 +117,24 @@ export class ProductService {
     async getProductsByCategory(type: number, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.model[type].find().skip(skip).limit(limit).exec();
+        return this.model[type].find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getProductsByOwner(email: string, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.productModel.find({ owner: email }).skip(skip).limit(limit).exec();
+        return this.productModel.find({ owner: email }).sort({ _id: -1 }).skip(skip).limit(limit).exec();
     }
 
     async getProducts(skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
         skip = Number(skip);
         limit = Number(limit);
-        return this.productModel.find().skip(skip).limit(limit).exec();
+        return this.productModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
+    }
+
+    async getProductsByIds(dto: GetByIdsDto): Promise<any[]> {
+        const products = await this.productModel.find({ _id: { $in: dto.ids } }).exec();
+        return dto.ids.map(id => products.find(p => p._id.toString() === id.toString()) || undefined);
     }
 
     async getProductById(id: ObjectId): Promise<any> {
@@ -140,13 +144,15 @@ export class ProductService {
     }
 
     async updateProduct(reqUser: JwtPayload, id: ObjectId, dto: any): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
         const { coreDetails } = dto;
-        if (coreDetails && coreDetails.originalValue && coreDetails.currentPrice) this.validatePrice(coreDetails.originalValue, coreDetails.currentPrice);
+        if (coreDetails && coreDetails.currentPrice) this.validatePrice(product.coreDetails.originalValue, coreDetails.currentPrice);
 
         const beforeUpdate = product.toObject();
 
@@ -155,9 +161,8 @@ export class ProductService {
         }
 
         product.category = beforeUpdate.category;
-        product.quantity = beforeUpdate.quantity;
-        product.status = beforeUpdate.status;
         product.owner = beforeUpdate.owner;
+        product.coreDetails.originalValue = beforeUpdate.coreDetails.originalValue;
 
         const updatedProduct = await product.save();
 
@@ -173,8 +178,10 @@ export class ProductService {
     }
 
     async setStatus(reqUser: JwtPayload, id: ObjectId, dto: SetStatusDto): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
@@ -195,12 +202,15 @@ export class ProductService {
 
     // add stock, can add negative number
     async productManagerAddStock(reqUser: JwtPayload, id: ObjectId, dto: ManagerStockDto): Promise<any> {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         if (manager.email != product.owner) throw new BadRequestException("Caller doesn't have permission");
 
         product.quantity += dto.quantity;
+        if (product.quantity < 0) throw new BadRequestException("New quantity should not < 0")
 
         const updatedProduct = await product.save();
 
@@ -247,14 +257,18 @@ export class ProductService {
         if (manager.deleted + dto.ids.length > MAX_PRODUCTS_DELETEABLE_PER_DAY) throw new BadRequestException(`Cannot delete more than ${MAX_PRODUCTS_DELETEABLE_PER_DAY} per day`);
         if (new Set(dto.ids).size != dto.ids.length) throw new BadRequestException("Product id not unique");
 
-        for (let i = 0; i < dto.ids.length; i++) {
-            const product = await this.productModel.findById(dto.ids[i]);
-            if (!product) throw new BadRequestException(`Product ${dto.ids[i]} not found`);
-            if (product.quantity != 0) throw new BadRequestException(`Product ${dto.ids[i]} not empty`);
-            if (product.owner != manager.email) throw new BadRequestException(`Product ${dto.ids[i]} not owned by caller`)
-        }
+        const products = await this.getProductsByIds({ids: dto.ids});
 
         for (let i = 0; i < dto.ids.length; i++) {
+            if (!products[i]) throw new BadRequestException(`Product ${dto.ids[i]} not found`);
+            if (products[i].quantity != 0) throw new BadRequestException(`Product ${products[i].coreDetails.title} not empty`);
+            if (products[i].owner != manager.email) throw new BadRequestException(`Product ${products[i].coreDetails.title} not owned by caller`)
+        }
+        
+        for (let i = 0; i < dto.ids.length; i++) {
+            try {
+                if (products[i].image && products[i].image.id) await this.cloudService.deleteImage(products[i].image.id);
+            } catch { }
             await this.productModel.findByIdAndDelete(dto.ids[i]);
         }
 
@@ -270,39 +284,41 @@ export class ProductService {
         return `Products deleted`;
     }
 
-    async getProductsByTitle(title: string, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
-        skip = Number(skip);
-        limit = Number(limit);
-        return this.productModel.find({
-            'coreDetails.title': { $regex: title, $options: 'i' }
-        }).skip(skip).limit(limit).exec();
-    }
-
-    async getProductsFilterByPrice(min?: any, max?: any, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+    async getProductsWithAdditional(type: number, title?: any, min?: any, max?: any, skip: any = 0, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+        if (title === undefined) title = "";
         if (min !== undefined) min = Number(min);
         if (max !== undefined) max = Number(max);
         skip = Number(skip);
         limit = Number(limit);
-
+        const model = (type < 0) ? this.productModel : this.model[type];
         const filter: any = {};
+        filter['coreDetails.title'] = { $regex: title, $options: 'i' };
         if (min !== undefined || max !== undefined) {
             filter['coreDetails.currentPrice'] = {};
             if (min !== undefined) filter['coreDetails.currentPrice'].$gte = min;
             if (max !== undefined) filter['coreDetails.currentPrice'].$lte = max;
         }
 
-        return this.productModel.find(filter).skip(skip).limit(limit).exec();
+        return model.find(filter).sort({ _id: -1 }).skip(skip).limit(limit).exec();
+    }
+
+    async getRandomProducts(type: number, limit: any = MAX_LIMIT_PRODUCTS): Promise<any[]> {
+        limit = Number(limit);
+        const model = (type < 0) ? this.productModel : this.model[type];
+        return model.aggregate([{ $sample: { size: limit } }])
     }
 
     // set product image
-    async changeImange(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
-        const manager = await this.getAndValidateManager(reqUser.email);
-        const product = await this.getProductById(id);
+    async changeImage(reqUser: JwtPayload, id: ObjectId, image: Express.Multer.File) {
+        const [manager, product] = await Promise.all([
+            this.getAndValidateManager(reqUser.email),
+            this.getProductById(id)
+        ])
 
         try {
-            await this.cloudService.deleteImage(product.image.id);
-        } catch {}
-        
+            if (product.image && product.image.id) await this.cloudService.deleteImage(product.image.id);
+        } catch { }
+
         const updatedImage = await this.cloudService.uploadImage(image, 'images');
         product.image = { url: updatedImage.url, id: updatedImage.id };
         const updatedProduct = await product.save();
@@ -313,6 +329,7 @@ export class ProductService {
             productIds: [updatedProduct._id],
             description: `updated product ${updatedProduct._id}, image: ${JSON.stringify(updatedProduct.image)}`
         });
+        
         await manager.save();
 
         return updatedProduct;

@@ -1,13 +1,13 @@
-import { CARD_GATEWAY } from '@/modules/payment/gateways/interfaces/card.interface';
-import { QR_GATEWAY } from '@/modules/payment/gateways/interfaces/qr.interface';
-import type { QRInterface } from '@/modules/payment/gateways/interfaces/qr.interface';
-import type { CardInterface } from '@/modules/payment/gateways/interfaces/card.interface';
-import { Payment, PaymentStatus } from '@/modules/payment/schemas/payment.schema';
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { CreatePaymentDto } from '@/modules/payment/dto/create-payment.dto';
-import { encodeToNumber } from '@/helpers/encode';
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Payment, PaymentStatus } from "./schemas/payment.schema";
+import { Model, ObjectId } from "mongoose";
+import { CreatePaymentDto } from "./dto/create-payment.dto";
+import { QR_GATEWAY } from "./gateways/interfaces/qr.interface";
+import type { QRInterface } from "./gateways/interfaces/qr.interface";
+import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
+import type { CardInterface } from "./gateways/interfaces/card.interface";
+import { encodeToNumber } from "@/helpers/encode";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 
@@ -52,11 +52,11 @@ export class PaymentService {
     return payment;
   }
 
-  async getPayments(skip: any = 0, limit: any = MAX_LIMIT_PAYMENTS): Promise<Payment[]> {
-    skip = Number(skip);
-    limit = Number(limit);
-    return this.paymentModel.find().skip(skip).limit(limit).exec();
-  }
+    async getPayments(skip: any = 0, limit: any = MAX_LIMIT_PAYMENTS): Promise<Payment[]> {
+        skip = Number(skip);
+        limit = Number(limit);
+        return this.paymentModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
+    }
 
   // update payment status
   async checkPayment(id: string): Promise<PaymentStatus> {

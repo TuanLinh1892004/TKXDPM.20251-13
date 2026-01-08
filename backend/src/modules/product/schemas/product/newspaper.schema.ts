@@ -13,7 +13,7 @@ export interface NewspaperAdditional {
 @Schema()
 export class Newspaper extends Product {
     @Prop({ required: true })
-    editorInChef: string;
+    editorInChief: string;
 
     @Prop({ required: true })
     publisher: string;

@@ -1,26 +1,32 @@
 "use client"
 
 import Link from "next/link"
-import {ShoppingCart, User, LogOut, Search} from "lucide-react"
-import {Button} from "@/components/ui/button"
-import {FormEvent, useState} from "react"
-import {useCart} from "@/lib/cart-context"
+import { ShoppingCart, User, LogOut, Search } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { FormEvent, useState } from "react"
+import { useMounted } from '@/hooks/use-mounted';
+import { CartItem, clearAccessToken, role, UserResponse } from "@/types"
+import { useRouter } from "next/navigation"
 
 type HeaderProps = {
+    user?: UserResponse
+    onSetUser?: (data: UserResponse | undefined) => void
+    cartItems?: CartItem[]
     onSearch?: (keyword: string) => void
+    navigateToLogin?: boolean
 }
 
-export function Header({onSearch}: HeaderProps) {
-    const [isLoggedIn, setIsLoggedIn] = useState(true)
+export function Header({ user, onSetUser, onSearch, cartItems, navigateToLogin }: HeaderProps) {
     const [showUserMenu, setShowUserMenu] = useState(false)
     const [searchInput, setSearchInput] = useState("")
-    const {items} = useCart()
-
-    const cartCount = items.length
+    const mounted = useMounted();
+    const router = useRouter();
 
     const handleLogout = () => {
-        setIsLoggedIn(false)
+        onSetUser?.(undefined)
+        clearAccessToken();
         setShowUserMenu(false)
+        if (navigateToLogin) router.push('/login');
     }
 
     const handleSearchSubmit = (e: FormEvent) => {
@@ -35,9 +41,9 @@ export function Header({onSearch}: HeaderProps) {
                     {/* Logo */}
                     <Link href="/" className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                            <span className="text-primary-foreground font-bold text-lg">S</span>
+                            <span className="text-primary-foreground font-bold text-lg">A</span>
                         </div>
-                        <span className="text-xl font-bold text-foreground hidden sm:inline">ShopHub</span>
+                        <span className="text-xl font-bold text-foreground hidden sm:inline">AIMS</span>
                     </Link>
 
                     {/* Search Bar */}
@@ -55,7 +61,7 @@ export function Header({onSearch}: HeaderProps) {
 
                             />
                             <Button type="submit" size="sm" className="shrink-0">
-                                <Search className="w-4 h-4 mr-1"/>
+                                <Search className="w-4 h-4 mr-1" />
                                 Search
                             </Button>
                         </div>
@@ -65,17 +71,16 @@ export function Header({onSearch}: HeaderProps) {
                     <div className="flex items-center gap-4">
                         <Link href="/cart">
                             <Button variant="ghost" size="sm" className="relative">
-                                <ShoppingCart className="w-5 h-5"/>
-                                {cartCount > 0 && (
-                                    <span
-                                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    {cartCount}
-                  </span>
+                                <ShoppingCart className="w-5 h-5" />
+                                {mounted && cartItems && cartItems.length > 0 && (
+                                    <span className="absolute -top-2 -right-2 bg-destructive text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                                        {cartItems.length}
+                                    </span>
                                 )}
                             </Button>
                         </Link>
 
-                        {isLoggedIn ? (
+                        {user ? (
                             <div className="relative">
                                 <Button
                                     variant="ghost"
@@ -83,31 +88,51 @@ export function Header({onSearch}: HeaderProps) {
                                     onClick={() => setShowUserMenu(!showUserMenu)}
                                     className="flex items-center gap-2"
                                 >
-                                    <User className="w-5 h-5"/>
+                                    <User className="w-5 h-5" />
                                     <span className="hidden sm:inline">Account</span>
                                 </Button>
 
                                 {showUserMenu && (
-                                    <div
-                                        className="absolute right-0 mt-2 w-48 bg-white rounded-lg border border-border shadow-lg z-50">
-                                        <Link href="/account" className="block px-4 py-2 hover:bg-muted text-sm">
-                                            My Account
-                                        </Link>
-                                        <Link href="/orders" className="block px-4 py-2 hover:bg-muted text-sm">
-                                            Order History
-                                        </Link>
-                                        <Link href="/payments" className="block px-4 py-2 hover:bg-muted text-sm">
-                                            Payment History
-                                        </Link>
-                                        <hr className="my-2"/>
-                                        <button
-                                            onClick={handleLogout}
-                                            className="w-full text-left px-4 py-2 hover:bg-muted text-sm text-destructive flex items-center gap-2"
-                                        >
-                                            <LogOut size={16}/>
-                                            Logout
-                                        </button>
-                                    </div>
+                                    <>
+                                        <div
+                                            className="fixed inset-0 z-40 cursor-default"
+                                            onClick={() => setShowUserMenu(false)}
+                                        ></div>
+                                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg border border-border shadow-lg z-50">
+                                            <Link href="/account" className="block px-4 py-2 hover:bg-muted text-sm">
+                                                My Account
+                                            </Link>
+                                            {
+                                                user && role.administrator(user.roleBitmask) &&
+                                                <Link href="/manage-users" className="block px-4 py-2 hover:bg-muted text-sm">
+                                                    Manage Users
+                                                </Link>
+                                            }
+
+                                            {
+                                                user && role.productManager(user.roleBitmask) &&
+                                                <Link href="/manage-products" className="block px-4 py-2 hover:bg-muted text-sm">
+                                                    Manage Products
+                                                </Link>
+                                            }
+
+                                            {
+                                                user && role.productManager(user.roleBitmask) &&
+                                                <Link href="/manage-orders" className="block px-4 py-2 hover:bg-muted text-sm">
+                                                    Manage Orders
+                                                </Link>
+                                            }
+                                            <hr className="my-2" />
+                                            <button
+                                                onClick={handleLogout}
+                                                className="w-full text-left px-4 py-2 hover:bg-muted text-sm text-destructive flex items-center gap-2"
+                                            >
+                                                <LogOut size={16} />
+                                                Logout
+                                            </button>
+                                        </div>
+                                    </>
+
                                 )}
                             </div>
                         ) : (
@@ -115,11 +140,6 @@ export function Header({onSearch}: HeaderProps) {
                                 <Link href="/login">
                                     <Button variant="outline" size="sm">
                                         Login
-                                    </Button>
-                                </Link>
-                                <Link href="/signup">
-                                    <Button size="sm" className="bg-primary hover:bg-primary/90">
-                                        Sign Up
                                     </Button>
                                 </Link>
                             </div>

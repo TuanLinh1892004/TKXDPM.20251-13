@@ -5,12 +5,5 @@ export class CreateUserDto {
     email: string;
 
     @IsString()
-    password: string;
-
-    @IsNumber()
-    @Min(0)
-    roleBitmask: number;
-
-    @IsString()
     name: string;
 }

@@ -24,6 +24,12 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('/access-token')
+    getUserByAccessToken(@Req() req: any) {
+        return this.userService.getUserByAccessToken(req.user);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Post('/create-user')
     createUser(@Req() req: any, @Body() body: any) {
         return this.userService.createUser(req.user, body);

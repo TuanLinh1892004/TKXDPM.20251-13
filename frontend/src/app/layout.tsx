@@ -1,15 +1,13 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
-import { CartProvider } from "@/lib/cart-context"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "ShopHub - E-commerce Platform",
+  title: "AIMS: An Internet Media Store",
   description: "Your ultimate shopping destination",
   generator: "v0.app",
   icons: {
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
         media: "(prefers-color-scheme: dark)",
       },
       {
-        url: "/icon.svg",
+        url: "/icon.png",
         type: "image/svg+xml",
       },
     ],
@@ -39,10 +37,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans antialiased`}>
-        <CartProvider>
+        <div>
           {children}
-          <Analytics />
-        </CartProvider>
+        </div>
       </body>
     </html>
   )
