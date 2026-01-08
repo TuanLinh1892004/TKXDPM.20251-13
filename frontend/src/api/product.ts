@@ -256,7 +256,7 @@ export async function getProducts(skip: number = 0, limit: number = 10000000): P
     }
 }
 
-export async function getProductsByIds(ids: string[]): Promise<BaseResponse<Pagination<ProductResponse>>> {
+export async function getProductsByIds(ids: string[]): Promise<BaseResponse<Pagination<ProductResponse | undefined>>> {
     const res = await fetch(getFullUrl(`${BASE}/ids`), {
         method: "POST",
         headers: {

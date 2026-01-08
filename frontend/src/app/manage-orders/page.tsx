@@ -33,7 +33,7 @@ export default function ManageOrdersPage() {
     })()
   }, [])
 
-  if (user && !role.productManager(user.roleBitmask)) {
+  if (user && (!role.productManager(user.roleBitmask) || (!role.administrator(user.roleBitmask) && user.blocked))) {
     return <div className="min-h-screen flex items-center justify-center">You don't have permission to view this page</div>;
   }
 

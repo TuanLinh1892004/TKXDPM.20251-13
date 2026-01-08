@@ -36,8 +36,8 @@ export default function AccountSidebar({ user, onSetUser }: AccountSidebarProps)
     const elements: { label: string, href: string }[] = [];
     elements.push({ label: "Account Info", href: "/account" })
     if (user && role.administrator(user.roleBitmask)) elements.push({ label: "Manage Users", href: "/manage-users" })
-    if (user && role.productManager(user.roleBitmask)) elements.push({ label: "Manage Products", href: "/manage-products" })
-    if (user && role.productManager(user.roleBitmask)) elements.push({ label: "Manage Orders", href: "/manage-orders" })
+    if (user && role.productManager(user.roleBitmask) && (role.administrator(user.roleBitmask) || !user.blocked)) elements.push({ label: "Manage Products", href: "/manage-products" })
+    if (user && role.productManager(user.roleBitmask) && (role.administrator(user.roleBitmask) || !user.blocked)) elements.push({ label: "Manage Orders", href: "/manage-orders" })
 
     setSidebarElements(elements);
   }, [])

@@ -110,14 +110,14 @@ export function Header({ user, onSetUser, onSearch, cartItems, navigateToLogin }
                                             }
 
                                             {
-                                                user && role.productManager(user.roleBitmask) &&
+                                                user && role.productManager(user.roleBitmask) && (role.administrator(user.roleBitmask) || !user.blocked) &&
                                                 <Link href="/manage-products" className="block px-4 py-2 hover:bg-muted text-sm">
                                                     Manage Products
                                                 </Link>
                                             }
 
                                             {
-                                                user && role.productManager(user.roleBitmask) &&
+                                                user && role.productManager(user.roleBitmask) && (role.administrator(user.roleBitmask) || !user.blocked) &&
                                                 <Link href="/manage-orders" className="block px-4 py-2 hover:bg-muted text-sm">
                                                     Manage Orders
                                                 </Link>

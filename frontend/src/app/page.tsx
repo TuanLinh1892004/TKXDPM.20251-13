@@ -7,7 +7,7 @@ import { HeroBanner } from "@/components/hero-banner"
 import { ProductCard } from "@/components/product-card"
 import { CartSidebar } from "@/components/cart-sidebar";
 import { ProductResponse, categories, priceRange, getAccessToken, clearAccessToken, CartItem } from "@/types";
-import { getProductsWithAdditional } from "@/api/product";
+import { getProductsByIds, getProductsWithAdditional } from "@/api/product";
 import { cart } from "@/types";
 import type { UserResponse } from "@/types"
 import { getUserByAccessToken } from "@/api/user"
@@ -75,6 +75,9 @@ export default function HomePage() {
                 if (!active) return;
                 setProducts(Array.isArray(items) ? items : [])
                 setPageToView(page);
+
+                const cartProducts = await getProductsByIds(cart.items.map(item => item._id));
+                
             } catch (e: any) {
                 if (!active) return
                 setError(e?.message || "Failed to load products")
