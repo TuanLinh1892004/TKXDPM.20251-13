@@ -15,6 +15,30 @@ import { JwtPayload } from "@/modules/auth/strategies/jwt.strategy";
 
 const MAX_LIMIT_ORDERS: number = 10000000;
 
+/*
+ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+COUPLING:
+Mức độ: Common Coupling (tệ nhất)
+Với lớp nào: ProductService, PaymentService, MailService, ConfigService
+Lý do: OrderService phụ thuộc vào 4 dịch vụ khác nhau qua constructor. Ngoài ra, 
+       - phụ thuộc ConfigService để lấy APP_URL (lây thây)
+       - phụ thuộc ProductService không chỉ để getProductsByIds mà còn removeStock/addStock
+       - phụ thuộc PaymentService để createPayment/checkPayment
+       - phụ thuộc MailService để gửi email thông báo
+       Điều này tạo ra high coupling, thay đổi bất kỳ dịch vụ nào sẽ ảnh hưởng OrderService.
+
+COHESION:
+Mức độ: Procedural Cohesion (trung bình)
+Giữa các thành phần: Các method có liên quan đến lifecycle của Order 
+                     (calculateFee, checkQuantity, createOrder, payOrder, getOrders, 
+                      rejectOrder, deliverOrder, cancelOrder, deleteOrder)
+Lý do: Các phương thức liên quan đến quản lý Order và trạng thái của nó. Tuy nhiên:
+       - calculateFee, checkQuantity là "helper methods" không phải là core action
+       - getOrders, getOrdersByProductManager, getOrderById chỉ là data retrieval
+       - Một số methods thực hiện nhiều trách vụ (ví dụ payOrder làm cả check payment, 
+         reduce stock, send email) làm giảm cohesion
+*/
+
 @Injectable()
 export class OrderService {
     constructor(

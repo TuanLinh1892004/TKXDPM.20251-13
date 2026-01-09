@@ -16,6 +16,35 @@ export class PaypalGateway implements CardInterface {
         private readonly currencyService: CurrencyService,
     ) { }
 
+    /*
+    ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+    COUPLING:
+    Mức độ: Common Coupling + External Coupling (trung bình)
+    Với lớp nào: ConfigService, HttpService, CurrencyService, CardInterface
+    Lý do: PaypalGateway phụ thuộc vào:
+           - ConfigService để lấy PayPal credentials (PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET)
+           - HttpService để gọi PayPal API
+           - CurrencyService để chuyển đổi VND sang USD (vì PayPal chỉ chấp nhận USD)
+           - Implement CardInterface để tuân thủ contract
+           Coupling với CurrencyService là thêm một dependency không liên quan trực tiếp 
+           đến payment gateway operations. Nếu conversion logic thay đổi, 
+           PaypalGateway sẽ bị ảnh hưởng.
+
+    COHESION:
+    Mức độ: Functional Cohesion (tốt)
+    Giữa các thành phần: Các method (createPayment, getStatus, capturePayment, 
+                         getAccessToken, statusMap, parseLinks) đều liên quan đến 
+                         PayPal API operations:
+                         - createPayment: tạo order trên PayPal
+                         - getAccessToken: lấy OAuth token
+                         - capturePayment: capture payment
+                         - getStatus: kiểm tra status
+                         - statusMap: mapping PayPal status codes
+                         - parseLinks: extract URLs từ PayPal response
+    Lý do: Tất cả logic đều liên quan đến PayPal payment gateway.
+           Không có mixed responsibilities, mặc dù CurrencyService là dependency phụ.
+    */
+
     private statusMap(str: string): PaymentStatus {
         switch (str) {
             case 'CREATED': return 'pending';

@@ -12,6 +12,32 @@ import { ConfigService } from "@nestjs/config";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 
+/*
+ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+COUPLING:
+Mức độ: Common Coupling + Stamp Coupling
+Với lớp nào: QRInterface (VietQRGateway), CardInterface (PaypalGateway), ConfigService
+Lý do: PaymentService phụ thuộc vào 2 gateway implementation thông qua interfaces (tốt).
+       Tuy nhiên:
+       - Constructor đưa vào cả 2 QRInterface và CardInterface, service phải biết 
+         cả hai payment methods
+       - Dependency Injection của 2 gateway khiến PaymentService phải quyết định 
+         choose gateway dựa trên method (hardcoded if-else logic)
+       - Sử dụng ConfigService để lấy FE_URL từ environment
+       Nếu thêm payment method mới, phải modify PaymentService.
+
+COHESION:
+Mức độ: Functional Cohesion (tốt)
+Giữa các thành phần: Các method (createPayment, getPaymentById, getPayments, checkPayment)
+                     đều liên quan đến quản lý Payment:
+                     - createPayment: tạo payment mới và gọi gateway tương ứng
+                     - getPaymentById: lấy payment info
+                     - getPayments: list payments
+                     - checkPayment: kiểm tra status payment từ gateway
+Lý do: Tất cả methods đều phục vụ mục đích duy nhất là xử lý payment operations.
+       Không có mixed responsibilities hoặc unrelated logic.
+*/
+
 @Injectable()
 export class PaymentService {
   constructor(

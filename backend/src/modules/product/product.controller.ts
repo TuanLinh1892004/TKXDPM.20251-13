@@ -10,6 +10,46 @@ export class ProductController {
         private readonly productService: ProductService
     ) { }
 
+    /*
+    ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+    COUPLING:
+    Mức độ: Stamp Coupling
+    Với lớp nào: ProductService, JwtAuthGuard, FileInterceptor
+    Lý do: ProductController phụ thuộc vào ProductService qua constructor (standard DI).
+           Sử dụng JwtAuthGuard để xác thực trên các endpoints có @UseGuards.
+           Sử dụng FileInterceptor để xử lý file uploads (changeImage endpoint).
+           Coupling ở mức chấp nhận được cho NestJS controller.
+
+    COHESION:
+    Mức độ: Low Cohesion (tệ)
+    Giữa các thành phần: Các endpoint được chia thành 4 nhóm:
+           
+           Nhóm 1 - Product Retrieval:
+           getCategories, getProductsByCategory, getProductsByOwner, getProducts, 
+           getProductsWithAdditional, getRandomProducts, getProductById
+           
+           Nhóm 2 - Product CRUD:
+           createProduct, updateProduct, setStatus, deleteProducts
+           
+           Nhóm 3 - Stock Management:
+           productManagerAddStock
+           
+           Nhóm 4 - Other:
+           getMaxProductsDeleteable, getManagerByEmail, changeImage
+           
+    Lý do: Controller chứa quá nhiều responsibilities:
+           - 7 GET endpoints để lấy products với các filter khác nhau
+           - 4 endpoints cho CRUD operations
+           - 1 endpoint cho stock management
+           - 1 endpoint cho image management
+           - 1 endpoint cho manager info
+           
+           Nên được tách thành nhiều controllers hoặc ít nhất là organize endpoints 
+           theo feature/responsibility. Ví dụ: ProductController, ProductManagerController, 
+           ProductSearchController, etc.
+    */
+
+
     @Get('/categories')
     getCategories() {
         return this.productService.getCategories();

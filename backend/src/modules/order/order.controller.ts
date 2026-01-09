@@ -2,6 +2,26 @@ import { Body, Controller, Param, Post, Get, Query, Patch, UseGuards, Req, Delet
 import { OrderService } from "./order.service";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 
+/*
+ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+COUPLING:
+Mức độ: Stamp Coupling
+Với lớp nào: OrderService, JwtAuthGuard
+Lý do: OrderController phụ thuộc vào OrderService (chỉnh thường - service layer).
+       Cũng sử dụng JwtAuthGuard để xác thực. Controller chỉ làm nhiệm vụ routing 
+       và delegate xử lý logic xuống service. Mức coupling ở mức chấp nhận được 
+       cho một NestJS controller.
+
+COHESION:
+Mức độ: Functional Cohesion
+Giữa các thành phần: Tất cả endpoints đều liên quan đến quản lý Order:
+                     - Lấy thông tin (provinces, vat, order-expires-time, orders...)
+                     - Tạo order (create-order, pay-order)
+                     - Quản lý order (reject, deliver, cancel)
+Lý do: Tất cả method đều phục vụ một mục đích duy nhất là xử lý order-related requests.
+       Controller không chứa business logic, chỉ mapping HTTP requests đến service methods.
+*/
+
 @Controller('order')
 export class OrderController {
     constructor(

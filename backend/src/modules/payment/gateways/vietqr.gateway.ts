@@ -15,6 +15,34 @@ export class VietQRGateway implements QRInterface {
         private readonly http: HttpService,
     ) { }
 
+    /*
+    ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+    COUPLING:
+    Mức độ: Stamp Coupling + External Coupling (thấp)
+    Với lớp nào: ConfigService, HttpService, QRInterface
+    Lý do: VietQRGateway phụ thuộc vào:
+           - ConfigService để lấy API keys (PAYOS_CLIENT_ID, PAYOS_API_KEY, PAYOS_CHECKSUM_KEY)
+           - HttpService để gọi PayOS API
+           - Implement QRInterface để tuân thủ contract
+           Tuy nhiên, coupling này ở mức chấp nhận được vì:
+           - Config keys cần thiết để giao tiếp với external service
+           - Implement interface giúp decoupling từ PaymentService
+           - HttpService là abstraction của HTTP calls
+           Nếu PayOS API thay đổi URL hoặc auth method, chỉ cần update class này.
+
+    COHESION:
+    Mức độ: Functional Cohesion (tốt)
+    Giữa các thành phần: Các method (createPayment, getStatus, statusMap, authorization)
+                         đều liên quan đến PayOS API operations:
+                         - createPayment: tạo payment request tới PayOS
+                         - getStatus: kiểm tra status từ PayOS
+                         - statusMap: mapping PayOS status codes sang internal PaymentStatus
+                         - authorization: helper method tạo headers
+    Lý do: Tất cả logic đều liên quan đến một payment gateway duy nhất (PayOS).
+           Không có mixed responsibilities hoặc unrelated logic.
+    */
+
+
     private get authorization() {
         return {
             headers: {

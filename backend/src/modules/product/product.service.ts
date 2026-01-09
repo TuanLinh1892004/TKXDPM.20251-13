@@ -29,6 +29,48 @@ export class ProductService {
         @InjectModel(DVD.name) private dvdModel: Model<DVDDocument>,
     ) { }
 
+    /*
+    ĐÁNH GIÁ THIẾT KẾ MÔ-ĐUN
+    COUPLING:
+    Mức độ 1: Common Coupling (tệ)
+    Với lớp nào: UserService, CloudService
+    Lý do: ProductService phụ thuộc vào UserService (getProductManagerByEmail) và 
+           CloudService (uploadImage, deleteImage). Ngoài ra còn inject 6 Mongoose models 
+           (Manager, Book, Newspaper, CD, DVD, Product). Tổng cộng 8 dependencies!
+
+    Mức độ 2: Data Coupling (thấp)
+    Với lớp nào: OrderService (qua removeStock/addStock methods)
+    Lý do: OrderService gọi ProductService.removeStock() và addStock() để cập nhật 
+           stock khi order được paid/cancelled. Coupling này ở mức thấp vì chỉ truyền 
+           objectId và quantity DTO.
+
+    COHESION:
+    Mức độ: Low Cohesion (tệ)
+    Giữa các thành phần: Các method được chia thành 3 nhóm khác nhau:
+           
+           Nhóm 1 - Product CRUD:
+           createProduct, getProductsByCategory, getProductsByOwner, getProducts, 
+           getProductsByIds, getProductById, updateProduct, getProductsWithAdditional, 
+           getRandomProducts
+           
+           Nhóm 2 - Product Status/Stock Management:
+           setStatus, productManagerAddStock, addStock, removeStock
+           
+           Nhóm 3 - Manager/Deletion Management:
+           getAndValidateManager, getManagerByEmail, deleteProducts
+           
+           Nhóm 4 - Image Management:
+           changeImage
+           
+    Lý do: ProductService kết hợp quá nhiều trách vụ:
+           - Quản lý product lifecycle (CRUD)
+           - Quản lý stock inventory
+           - Quản lý manager history tracking
+           - Quản lý product images
+           - Quản lý deletion quotas hàng ngày
+           Nên được tách thành: ProductService, InventoryService, ImageService, ManagerService
+    */
+
     private get model() {
         return {
             0: this.bookModel,
