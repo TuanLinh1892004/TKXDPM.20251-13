@@ -8,16 +8,18 @@ import type { QRInterface } from "./gateways/interfaces/qr.interface";
 import { CARD_GATEWAY } from "./gateways/interfaces/card.interface";
 import type { CardInterface } from "./gateways/interfaces/card.interface";
 import { encodeToNumber } from "@/helpers/encode";
+import { ConfigService } from "@nestjs/config";
 
 const MAX_LIMIT_PAYMENTS = 10000000;
 
 @Injectable()
 export class PaymentService {
   constructor(
+    private readonly config: ConfigService,
     @InjectModel(Payment.name) private paymentModel: Model<Payment>,
     @Inject(QR_GATEWAY) private readonly qr: QRInterface,
     @Inject(CARD_GATEWAY) private readonly card: CardInterface,
-  ) {}
+  ) { }
 
   // create payment base on method
   async createPayment(dto: CreatePaymentDto): Promise<Payment> {
@@ -29,9 +31,10 @@ export class PaymentService {
 
     if (dto.method == 'qr') {
       payment.data = await this.qr.createPayment({
-        id: encodeToNumber(payment._id.toString()),
+        id: payment._id.toString(),
         value: dto.value,
         description: dto.description,
+        nextUrl: this.config.get<string>("FE_URL") ? (this.config.get<string>("FE_URL") + `/order/${payment.orderId}`) : undefined,
       });
       const newPayment = await payment.save();
       return newPayment;
@@ -40,6 +43,7 @@ export class PaymentService {
         id: payment._id.toString(),
         value: dto.value,
         description: dto.description,
+        nextUrl: this.config.get<string>("FE_URL") ? (this.config.get<string>("FE_URL") + `/order/${payment.orderId}`) : undefined,
       });
       const newPayment = await payment.save();
       return newPayment;
@@ -52,35 +56,26 @@ export class PaymentService {
     return payment;
   }
 
-    async getPayments(skip: any = 0, limit: any = MAX_LIMIT_PAYMENTS): Promise<Payment[]> {
-        skip = Number(skip);
-        limit = Number(limit);
-        return this.paymentModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
-    }
+  async getPayments(skip: any = 0, limit: any = MAX_LIMIT_PAYMENTS): Promise<Payment[]> {
+    skip = Number(skip);
+    limit = Number(limit);
+    return this.paymentModel.find().sort({ _id: -1 }).skip(skip).limit(limit).exec();
+  }
 
   // update payment status
   async checkPayment(id: string): Promise<PaymentStatus> {
     const payment = await this.paymentModel.findById(id).exec();
     if (!payment) throw new BadRequestException('Payment not found');
     if (payment.method == 'qr') {
-      return await this.qr.getStatus({ id: encodeToNumber(payment._id.toString()) });
+      return await this.qr.getStatus({ id: payment._id.toString() });
     } else if (payment.method == 'card') {
-      if (!payment.data || !payment.data.selfGet || !payment.data.capture)
-        throw new BadRequestException('Invalid payment');
+      if (!payment.data || !payment.data.selfGet || !payment.data.capture) throw new BadRequestException('Invalid payment');
+      try {
+        return await this.card.capturePayment({ url: payment.data.capture.url, id: payment._id.toString() });
+      } catch (error) {
+        
+      }
       return await this.card.getStatus({ url: payment.data.selfGet.url });
-    } else throw new BadRequestException('Payment method unknown');
-  }
-
-  // if method is card, call capture
-  async pay(id: string): Promise<PaymentStatus> {
-    const payment = await this.paymentModel.findById(id).exec();
-    if (!payment) throw new BadRequestException('Payment not found');
-    if (payment.method == 'qr') {
-      return await this.qr.getStatus({ id: encodeToNumber(payment._id.toString()) });
-    } else if (payment.method == 'card') {
-      if (!payment.data || !payment.data.selfGet || !payment.data.capture)
-        throw new BadRequestException('Invalid payment');
-      return await this.card.capturePayment({ url: payment.data.selfGet.url, id: id });
     } else throw new BadRequestException('Payment method unknown');
   }
 }

@@ -17,8 +17,8 @@ export class CreatePaymentDto {
 }
 
 export class QRCreatePaymentDto {
-    @IsNumber()
-    id: number;
+    @IsString()
+    id: string;
 
     @IsNumber()
     @Min(1)
@@ -26,11 +26,14 @@ export class QRCreatePaymentDto {
 
     @IsString()
     description: string;
+
+    @IsString()
+    nextUrl?: string;
 }
 
 export class QRGetStatus {
-    @IsNumber()
-    id: number;
+    @IsString()
+    id: string;
 }
 
 export class CardCreatePaymentDto {
@@ -38,10 +41,14 @@ export class CardCreatePaymentDto {
     id: string;
 
     @IsNumber()
+    @Min(1)
     value: number;
 
     @IsString()
     description: string;
+
+    @IsString()
+    nextUrl?: string;
 }
 
 export class CardGetStatus {

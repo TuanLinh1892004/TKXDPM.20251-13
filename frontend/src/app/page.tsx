@@ -75,9 +75,6 @@ export default function HomePage() {
                 if (!active) return;
                 setProducts(Array.isArray(items) ? items : [])
                 setPageToView(page);
-
-                const cartProducts = await getProductsByIds(cart.items.map(item => item._id));
-                
             } catch (e: any) {
                 if (!active) return
                 setError(e?.message || "Failed to load products")

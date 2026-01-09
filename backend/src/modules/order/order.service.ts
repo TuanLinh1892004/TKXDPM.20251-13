@@ -169,6 +169,11 @@ export class OrderService {
     }
 
     async getOrderById(id: ObjectId): Promise<Order> {
+        try {
+            await this.payOrder(id.toString());
+        } catch (error) {
+            
+        }
         const order = await this.orderModel.findById(id).exec();
         if (!order) throw new BadRequestException("Order not found");
         return order;
@@ -186,7 +191,7 @@ export class OrderService {
         if (!order) throw new BadRequestException("Order not found");
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
         if (order.status != "created") throw new BadRequestException("Order status invalid");
-        if (order.expires > new Date()) throw new BadRequestException("Order not expires yet");
+        if (order.expires > new Date()) throw new BadRequestException(`Order only expires after ${ORDER_EXPIRES_TIME} s`);
         order.status = "rejected";
         const updatedOrder = await order.save();
         return updatedOrder;
@@ -197,7 +202,7 @@ export class OrderService {
         const order = await this.orderModel.findById(id);
         if (!order) throw new BadRequestException("Order not found");
         if (order.productManagerEmail != reqUser.email) throw new BadRequestException("Caller doesn't have permission");
-        if (order.status != "paid") throw new BadRequestException("Order status invalid");
+        if (order.status != "paid") throw new BadRequestException("Order current status should be paid");
         order.status = "delivered";
         const updatedOrder = await order.save();
         return updatedOrder;
@@ -226,7 +231,7 @@ export class OrderService {
             order.status != "rejected" &&
             order.status != "delivered" &&
             order.status != 'cancelled'
-        ) throw new BadRequestException("Order status invalid");
+        ) throw new BadRequestException("Order current status invalid");
         await this.orderModel.findByIdAndDelete(id);
         return `Order ${id} deleted successfully`;
     }

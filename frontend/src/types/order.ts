@@ -1,4 +1,5 @@
 import { ID } from "./common";
+import { PaymentMethod } from "./payment";
 
 export const provinces = [
     "Hanoi",
@@ -25,8 +26,6 @@ export type OrderFee = {
 export const VAT = 0.1;
 
 export type OrderStatus = 'created' | 'paid' | 'rejected' | 'out of stock' | 'delivered' | 'cancelled';
-
-export type PaymentMethod = "qr" | "card"
 
 export type OrderResponse = {
     _id: ID;

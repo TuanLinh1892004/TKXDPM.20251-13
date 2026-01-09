@@ -148,7 +148,7 @@ export async function getOrders(skip: number = 0, limit: number = 10000000): Pro
     }
 }
 
-export async function getOrdersByProductManager(email: string, skip: number = 0, limit: number = 10000000): Promise<BaseResponse<Pagination<BaseResponse<OrderResponse>>>> {
+export async function getOrdersByProductManager(email: string, skip: number = 0, limit: number = 10000000): Promise<BaseResponse<Pagination<OrderResponse>>> {
     const res = await fetch(getFullUrl(`${BASE}/product-manager/${email}?skip=${skip}&limit=${limit}`), {
         method: "GET",
         headers: {

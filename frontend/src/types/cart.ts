@@ -10,6 +10,8 @@ export type CartItem = {
     quantity: number;
     currentPrice: number;
     imageUrl: string;
+    owner?: string;
+    productQuantity?: number;
 }
 
 export class Cart {

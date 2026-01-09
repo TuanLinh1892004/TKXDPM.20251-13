@@ -5,12 +5,15 @@ import { PaymentStatus } from "../schemas/payment.schema";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
+import { CurrencyService } from "@/modules/currency/currency.service";
+import { encodeToNumber } from "@/helpers/encode";
 
 @Injectable()
 export class PaypalGateway implements CardInterface {
     constructor(
         private readonly config: ConfigService,
         private readonly http: HttpService,
+        private readonly currencyService: CurrencyService,
     ) { }
 
     private statusMap(str: string): PaymentStatus {
@@ -76,26 +79,27 @@ export class PaypalGateway implements CardInterface {
         const config = {
             headers: {
                 'Content-Type': 'application/json',
-                'PayPal-Request-Id': dto.id,
+                'PayPal-Request-Id': encodeToNumber(dto.id.toString()).toString(),
                 'Authorization': `Bearer ${token}`,
             },
         }
+        const value = (await this.currencyService.convert({ value: dto.value, from: "VND", to: "USD" })).toFixed(2);
         const payload = {
             intent: "CAPTURE",
             application_context: {
-                return_url: `${this.config.get<string>("APP_URL")}/payment/pay/${dto.id}`,
-                cancel_url: "https://www.google.com/",
+                return_url: dto.nextUrl ? dto.nextUrl : `https://www.google.com/`,
+                cancel_url: dto.nextUrl ? dto.nextUrl : `https://www.google.com/`,
                 user_action: "PAY_NOW"
             },
             purchase_units: [
                 {
                     amount: {
                         currency_code: "USD",
-                        value: dto.value.toString(),
+                        value: value.toString(),
                         breakdown: {
                             item_total: {
                                 currency_code: "USD",
-                                value: dto.value.toString(),
+                                value: value.toString(),
                             },
                         },
                     },
@@ -104,7 +108,7 @@ export class PaypalGateway implements CardInterface {
                             name: dto.description,
                             unit_amount: {
                                 currency_code: "USD",
-                                value: dto.value.toString(),
+                                value: value.toString(),
                             },
                             quantity: "1",
                         }
@@ -119,7 +123,7 @@ export class PaypalGateway implements CardInterface {
                 }>(url, payload, config)
             );
             return this.parseLinks(data.links);
-        } catch {
+        } catch(error) {
             throw new BadRequestException("PayPal create payment failed")
         }
     }
@@ -145,8 +149,9 @@ export class PaypalGateway implements CardInterface {
         const token = await this.getAccessToken();
         const config = {
             headers: {
-                'PayPal-Request-Id': dto.id,
+                'PayPal-Request-Id': encodeToNumber(dto.id.toString()).toString(),
                 'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
             },
         }
         try {
@@ -154,7 +159,7 @@ export class PaypalGateway implements CardInterface {
                 this.http.post<{ status: string }>(dto.url, {}, config)
             );
             return this.statusMap(data.status);
-        } catch {
+        } catch (error) {
             throw new BadRequestException("PayPal payment invalid");
         }
     }

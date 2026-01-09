@@ -6,14 +6,13 @@ import { firstValueFrom } from "rxjs";
 import { QRCreatePaymentDto, QRGetStatus } from "../dto/create-payment.dto";
 import { QRInterface, QRResponse } from "./interfaces/qr.interface";
 import { PaymentStatus } from "../schemas/payment.schema";
-import { CurrencyService } from "@/modules/currency/currency.service";
+import { encodeToNumber } from "@/helpers/encode";
 
 @Injectable()
 export class VietQRGateway implements QRInterface {
     constructor(
         private readonly config: ConfigService,
         private readonly http: HttpService,
-        private readonly currencyService: CurrencyService,
     ) { }
 
     private get authorization() {
@@ -37,11 +36,11 @@ export class VietQRGateway implements QRInterface {
     async createPayment(dto: QRCreatePaymentDto): Promise<QRResponse> {
         const url = `https://api-merchant.payos.vn/v2/payment-requests`;
         const dataForSignature = {
-            orderCode: Number(dto.id),
-            amount: await this.currencyService.convert({ value: dto.value, from: "VND", to: "USD" }),
+            orderCode: encodeToNumber(dto.id.toString()),
+            amount: dto.value,
             description: dto.description,
-            cancelUrl: 'https://example.com/cancel',
-            returnUrl: 'https://example.com/return',
+            cancelUrl: dto.nextUrl ? dto.nextUrl : `https://www.google.com/`,
+            returnUrl: dto.nextUrl ? dto.nextUrl : `https://www.google.com/`,
         };
         const signature = generateSignature(
             dataForSignature,
@@ -72,7 +71,7 @@ export class VietQRGateway implements QRInterface {
     }
 
     async getStatus(dto: QRGetStatus): Promise<PaymentStatus> {
-        const url = `https://api-merchant.payos.vn/v2/payment-requests/${dto.id}`;
+        const url = `https://api-merchant.payos.vn/v2/payment-requests/${encodeToNumber(dto.id.toString())}`;
         try {
             const { data } = await firstValueFrom(
                 this.http.get<{
